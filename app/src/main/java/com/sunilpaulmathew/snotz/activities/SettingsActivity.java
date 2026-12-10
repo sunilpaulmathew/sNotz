@@ -3,6 +3,7 @@ package com.sunilpaulmathew.snotz.activities;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 
@@ -13,7 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -66,7 +67,21 @@ public class SettingsActivity extends BaseActivity {
 
         MaterialTextView mTitle = findViewById(R.id.title);
         RecyclerView mRecyclerView = findViewById(R.id.recycler_view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        GridLayoutManager layoutManager = new GridLayoutManager(this, sCommonUtils.isTablet(this) ? sCommonUtils.getOrientation(this) == Configuration.ORIENTATION_LANDSCAPE ? 3 : 2 :
+                sCommonUtils.getOrientation(this) == Configuration.ORIENTATION_LANDSCAPE ? 2 : 1);
+        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                int currentSpanCount = layoutManager.getSpanCount();
+                int requestedSpan = (getData().get(position).isTitle()) ? currentSpanCount : 1;
+                return Math.min(requestedSpan, currentSpanCount);
+            }
+        });
+
+        mRecyclerView.setItemAnimator(null);
+        mRecyclerView.setLayoutManager(layoutManager);
+
         mRecycleViewAdapter = new SettingsAdapter(getData(), (settingsEntry, position) -> {
             if (settingsEntry.isWeblink()) {
                 sCommonUtils.launchUrl(settingsEntry.getUrl(), this);

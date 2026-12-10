@@ -56,8 +56,10 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
         holder.mTitle.setTextColor(sNotzColor.getAppAccentColor(holder.mTitle.getContext()));
         if (settingsEntry.isTitle()) {
             holder.mTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            holder.mTitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         } else {
             holder.mTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+            holder.mTitle.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
         }
         if (settingsEntry.getDescription() != null) {
             holder.mDescription.setText(settingsEntry.getDescription());
