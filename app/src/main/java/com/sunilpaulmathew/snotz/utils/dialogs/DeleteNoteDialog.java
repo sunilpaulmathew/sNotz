@@ -1,6 +1,7 @@
 package com.sunilpaulmathew.snotz.utils.dialogs;
 
 import android.content.Context;
+import android.content.DialogInterface;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.sunilpaulmathew.snotz.R;
@@ -19,6 +20,7 @@ public abstract class DeleteNoteDialog extends MaterialAlertDialogBuilder {
         setMessage(context.getString(R.string.delete_sure_question, sNotzContents.length <= 2 ?
                         note : sNotzContents[0] + " " + sNotzContents[1] + " " + sNotzContents[2] + "..."));
         setCancelable(false);
+        setOnDismissListener(DialogInterface::dismiss);
         setNegativeButton(R.string.cancel, (dialog, which) -> negativeButtonLister());
         setPositiveButton(R.string.delete, (dialog, which) -> positiveButtonLister());
         show();

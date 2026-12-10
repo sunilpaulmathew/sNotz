@@ -1,6 +1,7 @@
 package com.sunilpaulmathew.snotz.interfaces;
 
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.text.Editable;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -47,6 +48,7 @@ public abstract class EditTextInterface {
         }
         mDialogBuilder.setView(layout);
         mDialogBuilder.setIcon(R.mipmap.ic_launcher);
+        mDialogBuilder.setOnDismissListener(DialogInterface::dismiss);
         mDialogBuilder.setNegativeButton(R.string.cancel, (dialog, id) -> {
         });
         mDialogBuilder.setPositiveButton(R.string.ok, (dialog, id) ->
