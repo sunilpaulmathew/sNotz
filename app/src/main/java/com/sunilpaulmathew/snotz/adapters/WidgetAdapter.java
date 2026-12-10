@@ -27,9 +27,11 @@ public class WidgetAdapter extends RecyclerView.Adapter<WidgetAdapter.ViewHolder
 
     private int mExpandPosition = RecyclerView.NO_POSITION;
     private final List<sNotzEntry> data;
-    private static ClickListener mClickListener;
-    public WidgetAdapter(List<sNotzEntry> data) {
+    private final OnItemClickListener clickListener;
+
+    public WidgetAdapter(List<sNotzEntry> data, OnItemClickListener clickListener) {
         this.data = data;
+        this.clickListener = clickListener;
     }
 
     @NonNull
@@ -75,7 +77,7 @@ public class WidgetAdapter extends RecyclerView.Adapter<WidgetAdapter.ViewHolder
         return this.data.size();
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final AppCompatImageButton mExpand;
         private final MaterialCardView mCard;
         private final MaterialTextView mTitle;
@@ -90,16 +92,12 @@ public class WidgetAdapter extends RecyclerView.Adapter<WidgetAdapter.ViewHolder
 
         @Override
         public void onClick(View view) {
-            mClickListener.onItemClick(getBindingAdapterPosition(), view);
+            clickListener.onItemClick(getBindingAdapterPosition(), data.get(getBindingAdapterPosition()).getNoteID());
         }
     }
 
-    public void setOnItemClickListener(ClickListener clickListener) {
-        WidgetAdapter.mClickListener = clickListener;
-    }
-
-    public interface ClickListener {
-        void onItemClick(int position, View v);
+    public interface OnItemClickListener {
+        void onItemClick(int position, int noteID);
     }
 
 }

@@ -27,6 +27,7 @@ import com.sunilpaulmathew.snotz.activities.CreateWidgetActivity;
 import com.sunilpaulmathew.snotz.adapters.WidgetAdapter;
 import com.sunilpaulmathew.snotz.providers.WidgetProvider;
 import com.sunilpaulmathew.snotz.utils.Utils;
+import com.sunilpaulmathew.snotz.utils.dialogs.SortOptionsDialog;
 import com.sunilpaulmathew.snotz.utils.sNotzColor;
 import com.sunilpaulmathew.snotz.utils.sNotzData;
 import com.sunilpaulmathew.snotz.utils.sNotzUtils;
@@ -48,7 +49,7 @@ public class WidgetFragment extends Fragment {
 
     private static int mAppWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
     private RecyclerView mRecyclerView;
-    private WidgetAdapter mRecycleViewAdapter;
+    private WidgetAdapter.OnItemClickListener mClickListener;
 
     @Nullable
     @Override
@@ -61,8 +62,11 @@ public class WidgetFragment extends Fragment {
         mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(requireActivity()));
-        mRecycleViewAdapter = new WidgetAdapter(getData(requireActivity()));
-        mRecyclerView.setAdapter(mRecycleViewAdapter);
+
+        mClickListener = (position, noteID) -> {
+            sCommonUtils.saveString("appwidget" + mAppWidgetId, String.valueOf(noteID), requireActivity());
+            createWidget(false, mAppWidgetId);
+        };
 
         mAddIcon.setIconTint(ColorStateList.valueOf(sNotzColor.isRandomColorScheme(requireActivity()) ? sNotzColor.getMaterial3Colors(0, sCommonUtils.getColor(R.color.color_teal, requireActivity()), requireActivity()) : sNotzColor.getAccentColor(requireActivity())));
         mAddIcon.setTextColor(sNotzColor.isRandomColorScheme(requireActivity()) ? sNotzColor.getMaterial3Colors(0, sCommonUtils.getColor(R.color.color_teal, requireActivity()), requireActivity()) : sNotzColor.getAccentColor(requireActivity()));
@@ -71,11 +75,6 @@ public class WidgetFragment extends Fragment {
         mProgress.setBackgroundColor(sCommonUtils.getColor(R.color.color_black, requireActivity()));
         mProgress.setIndeterminateTintList(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
         mSortButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
-
-        mRecycleViewAdapter.setOnItemClickListener((position, v) -> {
-            sCommonUtils.saveString("appwidget" + mAppWidgetId, String.valueOf(getData(requireActivity()).get(position).getNoteID()), requireActivity());
-            createWidget(false, mAppWidgetId);
-        });
 
         Intent intent = requireActivity().getIntent();
         Bundle extras = intent.getExtras();
@@ -87,82 +86,18 @@ public class WidgetFragment extends Fragment {
             requireActivity().finish();
         }
 
+        loadUI(mProgress).execute();
+
         mAddIcon.setOnClickListener(v -> {
             Intent createNewIntent = new Intent(requireActivity(), CreateWidgetActivity.class);
             createWidget.launch(createNewIntent);
         });
 
-        mSortButton.setOnClickListener(v -> {
-            PopupMenu popupMenu = new PopupMenu(requireActivity(), mSortButton);
-            Menu menu = popupMenu.getMenu();
-            SubMenu show = menu.addSubMenu(Menu.NONE, 0, Menu.NONE, getString(R.string.show));
-            show.add(1, 5, Menu.NONE, getString(R.string.show_all)).setCheckable(true)
-                    .setChecked(sCommonUtils.getInt("show_all", 0, requireActivity()) == 0);
-            show.add(1, 6, Menu.NONE, getString(R.string.show_checklists)).setCheckable(true)
-                    .setChecked(sCommonUtils.getInt("show_all", 0, requireActivity()) == 1);
-            show.add(1, 7, Menu.NONE, getString(R.string.show_notes)).setCheckable(true)
-                    .setChecked(sCommonUtils.getInt("show_all", 0, requireActivity()) == 2);
-            show.setGroupCheckable(1, true, true);
-            SubMenu sort = menu.addSubMenu(Menu.NONE, 0, Menu.NONE, getString(R.string.sort_by));
-            sort.add(0, 1, Menu.NONE, getString(R.string.sort_by_date)).setCheckable(true)
-                    .setChecked(sCommonUtils.getInt("sort_notes", 2, requireActivity()) == 2);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                sort.add(0, 2, Menu.NONE, getString(R.string.note_color_background)).setCheckable(true)
-                        .setChecked(sCommonUtils.getInt("sort_notes", 2, requireActivity()) == 1);
+        mSortButton.setOnClickListener(v -> new SortOptionsDialog(requireActivity()) {
+            @Override
+            public void onItemClicked() {
+                loadUI(mProgress).execute();
             }
-            sort.add(0, 3, Menu.NONE, getString(R.string.az_order)).setCheckable(true)
-                    .setChecked(sCommonUtils.getInt("sort_notes", 2, requireActivity()) == 0);
-            sort.setGroupCheckable(0, true, true);
-            menu.add(Menu.NONE, 4, Menu.NONE, getString(R.string.reverse_order)).setCheckable(true)
-                    .setChecked(sCommonUtils.getBoolean("reverse_order", false, requireActivity()));
-            popupMenu.setOnMenuItemClickListener(item -> {
-                switch (item.getItemId()) {
-                    case 0:
-                        break;
-                    case 1:
-                        if (sCommonUtils.getInt("sort_notes", 2, requireActivity()) != 2) {
-                            sCommonUtils.saveInt("sort_notes", 2, requireActivity());
-                            loadUI(mProgress).execute();
-                        }
-                        break;
-                    case 2:
-                        if (sCommonUtils.getInt("sort_notes", 2, requireActivity()) != 1) {
-                            sCommonUtils.saveInt("sort_notes", 1, requireActivity());
-                            loadUI(mProgress).execute();
-                        }
-                        break;
-                    case 3:
-                        if (sCommonUtils.getInt("sort_notes", 2, requireActivity()) != 0) {
-                            sCommonUtils.saveInt("sort_notes", 0, requireActivity());
-                            loadUI(mProgress).execute();
-                        }
-                        break;
-                    case 4:
-                        sCommonUtils.saveBoolean("reverse_order", !sCommonUtils.getBoolean("reverse_order", false, requireActivity()), requireActivity());
-                        loadUI(mProgress).execute();
-                        break;
-                    case 5:
-                        if (sCommonUtils.getInt("show_all", 0, requireActivity()) != 0) {
-                            sCommonUtils.saveInt("show_all", 0, requireActivity());
-                            loadUI(mProgress).execute();
-                        }
-                        break;
-                    case 6:
-                        if (sCommonUtils.getInt("show_all", 0, requireActivity()) != 1) {
-                            sCommonUtils.saveInt("show_all", 1, requireActivity());
-                            loadUI(mProgress).execute();
-                        }
-                        break;
-                    case 7:
-                        if (sCommonUtils.getInt("show_all", 0, requireActivity()) != 2) {
-                            sCommonUtils.saveInt("show_all", 2, requireActivity());
-                            loadUI(mProgress).execute();
-                        }
-                        break;
-                }
-                return false;
-            });
-            popupMenu.show();
         });
 
         return mRootView;
@@ -170,6 +105,7 @@ public class WidgetFragment extends Fragment {
 
     private sExecutor loadUI(ContentLoadingProgressBar progressBar) {
         return new sExecutor() {
+            private List<sNotzEntry> data;
             @Override
             public void onPreExecute() {
                 progressBar.setVisibility(View.VISIBLE);
@@ -177,15 +113,13 @@ public class WidgetFragment extends Fragment {
 
             @Override
             public void doInBackground() {
-                mRecycleViewAdapter = new WidgetAdapter(getData(requireActivity()));
+                data = getData(requireActivity());
             }
 
             @Override
             public void onPostExecute() {
                 if (!isAdded()) return;
-                try {
-                    mRecyclerView.setAdapter(mRecycleViewAdapter);
-                } catch (NullPointerException ignored) {}
+                mRecyclerView.setAdapter(new WidgetAdapter(data, mClickListener));
                 progressBar.setVisibility(View.GONE);
             }
         };

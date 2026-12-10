@@ -5,7 +5,6 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.Settings;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -54,6 +53,8 @@ import in.sunilpaulmathew.sCommon.TranslatorUtils.sTranslatorUtils;
  */
 public class SettingsActivity extends BaseActivity {
 
+    private SettingsAdapter mRecycleViewAdapter;
+
     private BiometricPrompt mBiometricPrompt;
     private boolean mClearNote = false, mHidden = false;
     private String mJSONString = null;
@@ -66,23 +67,14 @@ public class SettingsActivity extends BaseActivity {
         MaterialTextView mTitle = findViewById(R.id.title);
         RecyclerView mRecyclerView = findViewById(R.id.recycler_view);
         mRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-        SettingsAdapter mRecycleViewAdapter = new SettingsAdapter(getData());
-        mRecyclerView.setAdapter(mRecycleViewAdapter);
-
-        mTitle.setTextColor(sNotzColor.getAppAccentColor(this));
-
-        mRecycleViewAdapter.setOnItemClickListener((settingsEntry, position) -> {
+        mRecycleViewAdapter = new SettingsAdapter(getData(), (settingsEntry, position) -> {
             if (settingsEntry.isWeblink()) {
                 sCommonUtils.launchUrl(settingsEntry.getUrl(), this);
             } else {
                 int itemID = settingsEntry.getId();
                 if (itemID == 1) {
-                    Intent settings = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-                    settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    Uri uri = Uri.fromParts("package", BuildConfig.APPLICATION_ID, null);
-                    settings.setData(uri);
-                    startActivity(settings);
-                    finish();
+                    Intent aboutsNotz = new Intent(this, AboutActivity.class);
+                    startActivity(aboutsNotz);
                 } else if (itemID == 2) {
                     new sSingleChoiceDialog(R.drawable.ic_theme, getString(R.string.app_theme),
                             new String[] {
@@ -273,6 +265,9 @@ public class SettingsActivity extends BaseActivity {
                 }
             }
         });
+        mRecyclerView.setAdapter(mRecycleViewAdapter);
+
+        mTitle.setTextColor(sNotzColor.getAppAccentColor(this));
 
         Executor executor = ContextCompat.getMainExecutor(this);
         mBiometricPrompt = new BiometricPrompt(this, executor, new BiometricPrompt.AuthenticationCallback() {
@@ -368,15 +363,17 @@ public class SettingsActivity extends BaseActivity {
                             buf.write((byte) jsonResult);
                         }
 
-                        if (CheckLists.isValidCheckList(buf.toString("UTF-8"))) {
-                            intent.putExtra("checkList", buf.toString("UTF-8"));
+                        String noteToRestore = buf.toString("UTF-8");
+
+                        if (CheckLists.isValidCheckList(noteToRestore)) {
+                            intent.putExtra("checkList", noteToRestore);
                             setResult(Activity.RESULT_OK, intent);
                             finish();
                         } else {
-                            if (sNotzUtils.validBackup(Encryption.decrypt(buf.toString("UTF-8")))) {
-                                mJSONString = Encryption.decrypt(buf.toString("UTF-8"));
-                            } else if (sNotzUtils.validBackup(buf.toString("UTF-8"))) {
-                                mJSONString = buf.toString("UTF-8");
+                            if (sNotzUtils.validBackup(Encryption.decrypt(noteToRestore))) {
+                                mJSONString = Encryption.decrypt(noteToRestore);
+                            } else if (sNotzUtils.validBackup(noteToRestore)) {
+                                mJSONString = noteToRestore;
                             } else {
                                 sCommonUtils.toast(getString(R.string.restore_error), this).show();
                                 return;

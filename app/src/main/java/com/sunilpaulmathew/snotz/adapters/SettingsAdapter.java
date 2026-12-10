@@ -33,10 +33,11 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
 
     private final ArrayList<SettingsEntry> data;
 
-    private static ClickListener mClickListener;
+    private final OnItemClickListener clickListener;
 
-    public SettingsAdapter(ArrayList<SettingsEntry> data) {
+    public SettingsAdapter(ArrayList<SettingsEntry> data, OnItemClickListener clickListener) {
         this.data = data;
+        this.clickListener = clickListener;
     }
 
     @NonNull
@@ -176,15 +177,11 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
 
         @Override
         public void onClick(View view) {
-            mClickListener.onItemClick(data.get(getBindingAdapterPosition()), getBindingAdapterPosition());
+            clickListener.onItemClick(data.get(getBindingAdapterPosition()), getBindingAdapterPosition());
         }
     }
 
-    public void setOnItemClickListener(ClickListener clickListener) {
-        SettingsAdapter.mClickListener = clickListener;
-    }
-
-    public interface ClickListener {
+    public interface OnItemClickListener {
         void onItemClick(SettingsEntry settingsEntry, int position);
     }
 

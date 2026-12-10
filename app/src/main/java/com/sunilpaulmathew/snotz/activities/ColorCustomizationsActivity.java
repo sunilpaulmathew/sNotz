@@ -35,27 +35,27 @@ public class ColorCustomizationsActivity extends BaseActivity {
         MaterialTextView mTitle = findViewById(R.id.title);
         RecyclerView mRecyclerView = findViewById(R.id.recycler_view);
         mRecyclerView.setLayoutManager(new LinearLayoutManager(this));
-        ColorCustomizationsAdapter mRecycleViewAdapter = new ColorCustomizationsAdapter(getData());
+        ColorCustomizationsAdapter mRecycleViewAdapter = new ColorCustomizationsAdapter(getData(), (position, v) ->
+                ColorPickerDialog
+                        .with(this)
+                        .setTitle(R.string.choose_color)
+                        .initialColor(sNotzColor.getDefaultColor(position, this))
+                        .density(12)
+                        .setOnColorSelectedListener(selectedColor -> {
+                        })
+                        .setPositiveButton(R.string.ok, (dialog, selectedColor, allColors) -> {
+                            setColor(position, selectedColor, this);
+                            recreate();
+                        })
+                        .setNegativeButton(R.string.cancel, (dialog, which) -> {}
+                        ).build()
+                        .show()
+        );
         mRecyclerView.setAdapter(mRecycleViewAdapter);
 
         mTitle.setTextColor(sNotzColor.getAppAccentColor(this));
 
         mStartButton.setOnClickListener(v -> Security.launchMainActivity(this));
-
-        mRecycleViewAdapter.setOnItemClickListener((position, v) -> ColorPickerDialog
-                .with(this)
-                .setTitle(R.string.choose_color)
-                .initialColor(sNotzColor.getDefaultColor(position, this))
-                .density(12)
-                .setOnColorSelectedListener(selectedColor -> {
-                })
-                .setPositiveButton(R.string.ok, (dialog, selectedColor, allColors) -> {
-                    setColor(position, selectedColor, this);
-                    recreate();
-                })
-                .setNegativeButton(R.string.cancel, (dialog, which) -> {}
-                ).build().show()
-        );
 
         getOnBackPressedDispatcher().addCallback(new OnBackPressedCallback(true) {
             @Override

@@ -13,6 +13,7 @@ import android.graphics.Paint;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -35,7 +36,6 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textview.MaterialTextView;
 import com.sunilpaulmathew.snotz.R;
-import com.sunilpaulmathew.snotz.activities.AboutActivity;
 import com.sunilpaulmathew.snotz.activities.NoteActivity;
 import com.sunilpaulmathew.snotz.activities.NotificationRequestActivity;
 import com.sunilpaulmathew.snotz.activities.QRCodeScannerActivity;
@@ -74,7 +74,6 @@ public class sNotzFragment extends Fragment {
     private NotesAdapter mNotesAdapter;
     private RecyclerView mRecyclerView;
     private boolean mExit, mPositionExpanded = false;
-    private final Handler mHandler = new Handler();
     private List<sNotzEntry> mData = null;
     private static int mExtraNoteId, mSpanCount = 1;
     private static String mExternalNote = null, mPermissionRequest = null, mSearchText = null;
@@ -97,7 +96,6 @@ public class sNotzFragment extends Fragment {
         MaterialTextView mAppTitle = mRootView.findViewById(R.id.app_title);
         MaterialButton mSearchButton = mRootView.findViewById(R.id.search_button);
         MaterialButton mQRCodeButton = mRootView.findViewById(R.id.qrcode_button);
-        MaterialButton mInfoButton = mRootView.findViewById(R.id.info_button);
         MaterialButton mSortButton = mRootView.findViewById(R.id.sort_button);
         MaterialButton mSettingsButton = mRootView.findViewById(R.id.settings_button);
         mAddIcon = mRootView.findViewById(R.id.add_note_icon);
@@ -107,7 +105,6 @@ public class sNotzFragment extends Fragment {
 
         mAppTitle.setTextColor(sNotzColor.getAppAccentColor(requireActivity()));
         mSettingsButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
-        mInfoButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
         mQRCodeButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
         mProgressBar.setBackgroundColor(sCommonUtils.getColor(R.color.color_black, requireActivity()));
         mProgressBar.setIndeterminateTintList(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
@@ -229,11 +226,6 @@ public class sNotzFragment extends Fragment {
             }
         });
 
-        mInfoButton.setOnClickListener(v -> {
-            Intent aboutsNotz = new Intent(requireActivity(), AboutActivity.class);
-            startActivity(aboutsNotz);
-        });
-
         mQRCodeButton.setOnClickListener(v -> {
             List<MenuEntry> menu = new CopyOnWriteArrayList<>();
             menu.add(new MenuEntry(getString(R.string.qr_code_scan), R.drawable.ic_qr_code, 0));
@@ -296,7 +288,7 @@ public class sNotzFragment extends Fragment {
                 } else {
                     sCommonUtils.toast(getString(R.string.press_back_exit), requireActivity()).show();
                     mExit = true;
-                    mHandler.postDelayed(() -> mExit = false, 2000);
+                    new Handler(Looper.getMainLooper()).postDelayed(() -> mExit = false, 2000);
                 }
             }
         });

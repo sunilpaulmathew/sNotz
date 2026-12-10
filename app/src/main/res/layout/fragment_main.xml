@@ -59,18 +59,8 @@
                     style="?attr/materialIconButtonFilledTonalStyle"
                     app:layout_constraintStart_toEndOf="@id/sort_button"
                     app:layout_constraintTop_toTopOf="@id/search_button"
-                    app:layout_constraintEnd_toStartOf="@id/info_button"
-                    app:icon="@drawable/ic_qr_code" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/info_button"
-                    android:layout_height="wrap_content"
-                    android:layout_width="wrap_content"
-                    app:layout_constraintStart_toEndOf="@id/qrcode_button"
                     app:layout_constraintEnd_toStartOf="@id/settings_button"
-                    app:layout_constraintTop_toTopOf="@id/search_button"
-                    style="?attr/materialIconButtonFilledTonalStyle"
-                    app:icon="@drawable/ic_info" />
+                    app:icon="@drawable/ic_qr_code" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/settings_button"

@@ -22,10 +22,11 @@ import java.util.ArrayList;
 public class ColorCustomizationsAdapter extends RecyclerView.Adapter<ColorCustomizationsAdapter.ViewHolder> {
 
     private final ArrayList<CheckListsEntry> mData;
-    private static ClickListener mClickListener;
+    private final OnItemClickListener mClickListener;
 
-    public ColorCustomizationsAdapter(ArrayList<CheckListsEntry> data) {
+    public ColorCustomizationsAdapter(ArrayList<CheckListsEntry> data, OnItemClickListener clickListener) {
         this.mData = data;
+        this.mClickListener = clickListener;
     }
 
     @NonNull
@@ -48,7 +49,7 @@ public class ColorCustomizationsAdapter extends RecyclerView.Adapter<ColorCustom
         return this.mData.size();
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
+    public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final MaterialCardView mCircle;
         private final MaterialTextView mText;
 
@@ -65,11 +66,7 @@ public class ColorCustomizationsAdapter extends RecyclerView.Adapter<ColorCustom
         }
     }
 
-    public void setOnItemClickListener(ClickListener clickListener) {
-        mClickListener = clickListener;
-    }
-
-    public interface ClickListener {
+    public interface OnItemClickListener {
         void onItemClick(int position, View v);
     }
 
