@@ -6,6 +6,16 @@ include_in_header: true
 
 <h2 style="color: blue">What's New</h2>
 
+<h3 style="color: green">v0.36</h3>
+- Refreshed UI across screens and dialogs for a cleaner look
+- Added AMOLED pure black theme
+- Added new cardView-style widget backgrounds
+- You can now manually save notes even when auto-save is turned on
+- Smoother note and checklist editing experience
+- Under-the-hood improvements and stability fixes
+
+<hr>
+
 <h3 style="color: green">v0.35</h3>
 - Greatly improved overall notes handling, replacing old popup menus with modern, sleek views and updated drawables.
 - Improved the checklist functionality for a smoother user experience.
@@ -16,16 +26,22 @@ include_in_header: true
 - Improved core adapters, the settings page, and overall stability.
 - Updated German, French, Norwegian, and Turkish translations.
 
+<hr>
+
 <h3 style="color: green">v0.34</h3>
 - Now targets latest Android
 - Removed billing and credit pages from app.
 - Updated Spanish translations.
 - Miscellaneous changes.
 
+<hr>
+
 <h3 style="color: green">v0.33</h3>
 - Updated color picker.
 - Fixed minor layout issues.
 - Miscellaneous changes.
+
+<hr>
 
 <h3 style="color: green">v0.32</h3>
 - Modern app UI.
@@ -34,12 +50,16 @@ include_in_header: true
 - Updated translations.
 - Miscellaneous changes.
 
+<hr>
+
 <h3 style="color: green">v0.31</h3>
 - sNotz now lists notes and checklists together.
 - App now request notification permission on Android 13 & above.
 - Largely improved selection page.
 - App UI is now much more modern.
 - Miscellaneous changes.
+
+<hr>
 
 <h3 style="color: green">v0.30</h3>
 - Makes app accent color configurable.
@@ -50,6 +70,8 @@ include_in_header: true
 - Updated Czech translations.
 - Miscellaneous changes.
 
+<hr>
+
 <h3 style="color: green">v0.29</h3>
 - Creating widgets now requires authentication (if set).
 - Fixed notifications on Android 13 and above.
@@ -58,9 +80,13 @@ include_in_header: true
 - Updated Norwegian transactions.
 - Miscellaneous changes.
 
+<hr>
+
 <h3 style="color: green">v0.28</h3>
 - Now possible to delete or modify reminders.
 - Miscellaneous changes.
+
+<hr>
 
 <h3 style="color: green">v0.27</h3>
 - Re-designed PIN authentication.
@@ -70,6 +96,8 @@ include_in_header: true
 - Updated build tools.
 - Miscellaneous changes.
 
+<hr>
+
 <h3 style="color: green">v0.26</h3>
 - Fixed a bug leading to data loss when PIN lock is enabled.
 - sNotz will now allow restoring notes after an accidental data loss.
@@ -77,10 +105,14 @@ include_in_header: true
 - Updated transactions.
 - Miscellaneous changes.
 
+<hr>
+
 <h3 style="color: green">v0.25</h3>
 - Improved Auto Save mode.
 - Checklist Widget colors are now configurable.
 - Miscellaneous changes.
+
+<hr>
 
 <h3 style="color: green">v0.24</h3>
 - sNotz Widgets: Fixed crashing on Android 12.
@@ -88,6 +120,8 @@ include_in_header: true
 - Notes are now deletable by simply clearing the contents.
 - Updated Italian, Spanish, Portuguese (Brazilian) & Norwegian translations.
 - Miscellaneous changes.
+
+<hr>
 
 <h3 style="color: green">v0.23</h3>
 - Added an option to use random colors for new notes.

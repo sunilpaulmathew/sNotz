@@ -1,0 +1,6 @@
+- Refreshed UI across screens and dialogs for a cleaner look
+- Added AMOLED pure black theme
+- Added new cardView-style widget backgrounds
+- You can now manually save notes even when auto-save is turned on
+- Smoother note and checklist editing experience
+- Under-the-hood improvements and stability fixes
