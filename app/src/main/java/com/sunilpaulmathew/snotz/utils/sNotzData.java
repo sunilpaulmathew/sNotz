@@ -1,7 +1,6 @@
 package com.sunilpaulmathew.snotz.utils;
 
 import android.content.Context;
-import android.os.Build;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -52,19 +51,11 @@ public class sNotzData {
             }
         }
         if (sCommonUtils.getInt("sort_notes", 2, context) == 2) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Collections.sort(mData, Comparator.comparingLong(sNotzEntry::getTimeStamp));
-            } else {
-                Collections.sort(mData, (lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(String.valueOf(lhs.getTimeStamp()), String.valueOf(rhs.getTimeStamp())));
-            }
+            mData.sort(Comparator.comparingLong(sNotzEntry::getTimeStamp));
         } else if (sCommonUtils.getInt("sort_notes", 2, context) == 1) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                Collections.sort(mData, Comparator.comparingLong(sNotzEntry::getColorBackground));
-            } else {
-                Collections.sort(mData, (lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(String.valueOf(lhs.getColorBackground()), String.valueOf(rhs.getColorBackground())));
-            }
+            mData.sort(Comparator.comparingLong(sNotzEntry::getColorBackground));
         } else {
-            Collections.sort(mData, (lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(rhs.getNote(), lhs.getNote()));
+            mData.sort((lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(rhs.getNote(), lhs.getNote()));
         }
         if (!sCommonUtils.getBoolean("reverse_order", false, context)) {
             Collections.reverse(mData);
@@ -106,7 +97,9 @@ public class sNotzData {
     }
 
     public static String getNote(JsonObject object) {
-        return object.get("note").getAsString();
+        return object.has("note") && !object.get("note").isJsonNull()
+                ? object.get("note").getAsString()
+                : "";
     }
 
     public static long getDate(JsonObject object) {

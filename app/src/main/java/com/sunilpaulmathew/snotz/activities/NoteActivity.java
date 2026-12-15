@@ -1,7 +1,5 @@
 package com.sunilpaulmathew.snotz.activities;
 
-import static com.sunilpaulmathew.snotz.R.string.discard_note;
-
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -37,11 +35,15 @@ import com.sunilpaulmathew.snotz.adapters.CheckListAdapter;
 import com.sunilpaulmathew.snotz.utils.AppSettings;
 import com.sunilpaulmathew.snotz.utils.CheckLists;
 import com.sunilpaulmathew.snotz.utils.Utils;
+import com.sunilpaulmathew.snotz.utils.dialogs.ProgressDialog;
 import com.sunilpaulmathew.snotz.utils.sNotzColor;
+import com.sunilpaulmathew.snotz.utils.sNotzData;
 import com.sunilpaulmathew.snotz.utils.sNotzUtils;
 import com.sunilpaulmathew.snotz.utils.sNotzWidgets;
 import com.sunilpaulmathew.snotz.utils.serializableItems.CheckListsEntry;
+import com.sunilpaulmathew.snotz.utils.serializableItems.sNotzEntry;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -50,6 +52,7 @@ import java.util.Objects;
 import in.sunilpaulmathew.colorpicker.ColorPickerDialog;
 import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
+import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on October 13, 2020
@@ -57,34 +60,50 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 public class NoteActivity extends BaseActivity {
 
     private AppCompatEditText mContents;
+    private AppCompatImageButton mChecklist, mSave;
+    private AppCompatImageButton mReadingMode;
+    private LinearLayoutCompat mColorLayout;
+    private MaterialCardView mColorBackground, mColorText;
+    private NestedScrollView mScrollView;
+    private RecyclerView mRecyclerView;
+    private SwitchMaterial mHidden;
+
     private boolean isChecklist = false, isNoteModified = false;
+    private boolean isSaving = false, hasSavedChanges = false;
+    private String lastSavedAction = null;
+
     private int mSelectedColorBg, mSelectedColorTxt;
+    private int mSavedColorBg, mSavedColorTxt;
+    private boolean mSavedHidden;
+    private long mSavedDate;
+
     private final List<CheckListsEntry> mData = new ArrayList<>();
+
     public static final String COLOR_BG_INTENT = "bg_color";
     public static final String COLOR_TXT_INTENT = "txt_color";
     public static final String HIDDEN_INTENT = "hidden";
     public static final String NOTE_INTENT = "note";
     public static final String NOTE_ID_INTENT = "note_id";
-    private static int mNoteID;
-    private static String mNote = null;
-    private SwitchMaterial mHidden;
+
+    private int mNoteID;
+    private String mNote = null;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_note, R.id.layout_main);
 
-        AppCompatImageButton mChecklist = findViewById(R.id.checklist);
+        mChecklist = findViewById(R.id.checklist);
         AppCompatImageButton mAZ = findViewById(R.id.az_button);
-        AppCompatImageButton mSave = findViewById(R.id.save_button);
-        AppCompatImageButton mReadingMode = findViewById(R.id.reading_mode);
+        mSave = findViewById(R.id.save_button);
+        mReadingMode = findViewById(R.id.reading_mode);
         mContents = findViewById(R.id.contents);
-        LinearLayoutCompat mColorLayout = findViewById(R.id.color_layout);
-        MaterialCardView mColorBackground = findViewById(R.id.color_background);
-        MaterialCardView mColorText = findViewById(R.id.color_text);
-        NestedScrollView mScrollView = findViewById(R.id.scroll_view);
+        mColorLayout = findViewById(R.id.color_layout);
+        mColorBackground = findViewById(R.id.color_background);
+        mColorText = findViewById(R.id.color_text);
+        mScrollView = findViewById(R.id.scroll_view);
         MaterialTextView mTitle = findViewById(R.id.title);
-        RecyclerView mRecyclerView = findViewById(R.id.recycler_view);
+        mRecyclerView = findViewById(R.id.recycler_view);
         mHidden = findViewById(R.id.hidden);
 
         int mColorBG = getIntent().getIntExtra(COLOR_BG_INTENT, Integer.MIN_VALUE);
@@ -102,32 +121,32 @@ public class NoteActivity extends BaseActivity {
         mTitle.setTextColor(sNotzColor.getAppAccentColor(this));
 
         mHidden.setChecked(mHiddenNote);
+        mSavedHidden = mHiddenNote;
 
         if (mNoteID == -1 && mNote == null) {
             mChecklist.setVisibility(View.VISIBLE);
+        } else {
+            mChecklist.setVisibility(View.GONE);
         }
 
         if (mColorBG != Integer.MIN_VALUE) {
-            mColorBackground.setCardBackgroundColor(mColorBG);
-            mScrollView.setBackgroundColor(mColorBG);
             mSelectedColorBg = mColorBG;
         } else {
-            mColorBackground.setCardBackgroundColor(sNotzColor.getAccentColor(this));
-            mScrollView.setBackgroundColor(sNotzColor.getAccentColor(this));
             mSelectedColorBg = sNotzColor.getAccentColor(this);
         }
+        mSavedColorBg = mSelectedColorBg;
+        mColorBackground.setCardBackgroundColor(mSelectedColorBg);
+        mScrollView.setBackgroundColor(mSelectedColorBg);
 
         if (mColorTxt != Integer.MIN_VALUE) {
-            mColorText.setCardBackgroundColor(mColorTxt);
-            mContents.setTextColor(mColorTxt);
-            mContents.setHintTextColor(mColorTxt);
             mSelectedColorTxt = mColorTxt;
         } else {
-            mColorText.setCardBackgroundColor(sNotzColor.getTextColor(this));
-            mContents.setTextColor(sNotzColor.getTextColor(this));
-            mContents.setHintTextColor(sNotzColor.getTextColor(this));
             mSelectedColorTxt = sNotzColor.getTextColor(this);
         }
+        mSavedColorTxt = mSelectedColorTxt;
+        mColorText.setCardBackgroundColor(mSelectedColorTxt);
+        mContents.setTextColor(mSelectedColorTxt);
+        mContents.setHintTextColor(mSelectedColorTxt);
 
         mContents.setTextSize(TypedValue.COMPLEX_UNIT_SP, sCommonUtils.getInt("font_size", 18, this));
         mContents.setTypeface(null, AppSettings.getStyle(this));
@@ -137,10 +156,6 @@ public class NoteActivity extends BaseActivity {
 
         if (!isChecklist) {
             Utils.toggleKeyboard(mContents, this);
-        }
-
-        if (isChecklist && !sCommonUtils.getBoolean("auto_save", false, this)) {
-            mSave.setVisibility(View.VISIBLE);
         }
 
         if (mNote != null) {
@@ -153,6 +168,8 @@ public class NoteActivity extends BaseActivity {
         if (mNote == null || isChecklist) {
             mReadingMode.setVisibility(View.GONE);
         }
+
+        updateSaveButtonState();
 
         mColorLayout.setVisibility(isChecklist ? View.GONE : View.VISIBLE);
         mScrollView.setVisibility(isChecklist ? View.GONE : View.VISIBLE);
@@ -167,7 +184,10 @@ public class NoteActivity extends BaseActivity {
             try {
                 for (int i = 0; i < Objects.requireNonNull(CheckLists.getChecklists(mNote)).size(); i++) {
                     JsonObject object = Objects.requireNonNull(CheckLists.getChecklists(mNote)).get(i).getAsJsonObject();
-                    mData.add(new CheckListsEntry(object.get("title").getAsString(), object.get("done").getAsBoolean(), false));
+                    String title = object.get("title").getAsString();
+                    if (title != null && !title.trim().isEmpty()) {
+                        mData.add(new CheckListsEntry(title, object.get("done").getAsBoolean(), false));
+                    }
                 }
             } catch (NullPointerException ignored) {
             }
@@ -175,10 +195,6 @@ public class NoteActivity extends BaseActivity {
 
         mRecyclerView.setAdapter(new CheckListAdapter(mData));
 
-        /*
-         * Based on the following Stack Overflow discussion
-         * https://stackoverflow.com/questions/55949538/update-onmove-changes-in-recycler-view-data-to-room-database
-         */
         ItemTouchHelper itemTouchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
             @Override
             public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
@@ -197,13 +213,13 @@ public class NoteActivity extends BaseActivity {
                     }
                 }
                 Objects.requireNonNull(recyclerView.getAdapter()).notifyItemMoved(viewHolder.getBindingAdapterPosition(), target.getBindingAdapterPosition());
+                onContentOrStyleModified();
                 return true;
             }
 
             @Override
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
             }
-
         });
 
         itemTouchHelper.attachToRecyclerView(mRecyclerView);
@@ -216,26 +232,25 @@ public class NoteActivity extends BaseActivity {
                 mChecklist.setImageDrawable(sCommonUtils.getDrawable(R.drawable.ic_checklist, this));
                 Utils.toggleKeyboard(mContents, this);
                 mRecyclerView.setVisibility(View.GONE);
-                mSave.setVisibility(View.GONE);
                 mAZ.setVisibility(View.GONE);
                 isChecklist = false;
+                isNoteModified = false;
                 mData.clear();
             } else {
                 mContents.setText(null);
                 mContents.setVisibility(View.GONE);
                 mColorLayout.setVisibility(View.GONE);
                 mRecyclerView.setVisibility(View.VISIBLE);
+                mData.clear();
                 mData.add(new CheckListsEntry("", false, false));
                 mChecklist.setImageDrawable(sCommonUtils.getDrawable(R.drawable.ic_note, this));
-                if (!sCommonUtils.getBoolean("auto_save", false, this)) {
-                    mSave.setVisibility(View.VISIBLE);
-                }
                 mScrollView.setVisibility(View.GONE);
                 mAZ.setVisibility(View.VISIBLE);
                 hideKeyBoard();
                 isNoteModified = false;
                 isChecklist = true;
             }
+            updateSaveButtonState();
         });
 
         mColorBackground.setOnClickListener(v -> ColorPickerDialog
@@ -249,7 +264,7 @@ public class NoteActivity extends BaseActivity {
                     mScrollView.setBackgroundColor(selectedColor);
                     mColorBackground.setCardBackgroundColor(selectedColor);
                     mSelectedColorBg = selectedColor;
-                    isNoteModified = true;
+                    onContentOrStyleModified();
                 })
                 .setNegativeButton(R.string.cancel, (dialog, which) -> {
                 }).build().show()
@@ -267,7 +282,10 @@ public class NoteActivity extends BaseActivity {
                     mContents.setHintTextColor(selectedColor);
                     mColorText.setCardBackgroundColor(selectedColor);
                     mSelectedColorTxt = selectedColor;
-                    isNoteModified = true;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        mContents.setTextCursorDrawable(sNotzUtils.getColoredDrawable(selectedColor, R.drawable.ic_cursor, this));
+                    }
+                    onContentOrStyleModified();
                 })
                 .setNegativeButton(R.string.cancel, (dialog, which) -> {
                 }).build().show()
@@ -275,10 +293,7 @@ public class NoteActivity extends BaseActivity {
 
         mReadingMode.setOnClickListener(v -> {
             if (sCommonUtils.getBoolean("readmode_warning_hide", false, this)) {
-                Intent readOnlyMode = new Intent(this, ReadNoteActivity.class);
-                readOnlyMode.putExtra(ReadNoteActivity.NOTE_INTENT, mNote);
-                startActivity(readOnlyMode);
-                finish();
+                launchReadingMode();
             } else {
                 View checkBoxView = View.inflate(this, R.layout.layout_checkbox, null);
                 MaterialCheckBox checkBox = checkBoxView.findViewById(R.id.checkbox);
@@ -292,89 +307,283 @@ public class NoteActivity extends BaseActivity {
                         .setIcon(R.mipmap.ic_launcher)
                         .setMessage(getString(R.string.reading_mode_message) + (isNoteModified ? "\n\n" + getString(
                                 R.string.reading_mode_warning) : ""))
-                        .setNegativeButton(R.string.cancel, (dialogInterface, i) -> {
+                        .setNeutralButton(R.string.cancel, (dialogInterface, i) -> {
                         })
                         .setPositiveButton(R.string.go_ahead, (dialogInterface, i) -> {
                             sCommonUtils.saveBoolean("readmode_warning_hide", checkBox.isChecked(), this);
-                            Intent readOnlyMode = new Intent(this, ReadNoteActivity.class);
-                            readOnlyMode.putExtra(ReadNoteActivity.NOTE_INTENT, mNote);
-                            startActivity(readOnlyMode);
-                            this.finish();
+                            launchReadingMode();
                         }).show();
             }
         });
 
-        mHidden.setOnClickListener(v -> isNoteModified = true);
+        mHidden.setOnClickListener(v -> onContentOrStyleModified());
 
         mContents.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
+
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
             }
+
             @Override
             public void afterTextChanged(Editable s) {
-                if (s != null && !s.toString().trim().isEmpty()) {
-                    isNoteModified = true;
-                    if (!sCommonUtils.getBoolean("auto_save", false, NoteActivity.this)) {
-                        mSave.setVisibility(View.VISIBLE);
-                    }
-                } else {
-                    mSave.setVisibility(View.GONE);
-                }
+                onContentOrStyleModified();
             }
         });
 
         mAZ.setOnClickListener(v -> {
             if (mData.size() > 1) {
-                Collections.sort(mData, (lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(lhs.getTitle(), rhs.getTitle()));
+                mData.sort((lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(lhs.getTitle(), rhs.getTitle()));
                 mRecyclerView.setAdapter(new CheckListAdapter(mData));
+                onContentOrStyleModified();
             }
         });
 
-
         mSave.setOnClickListener(v -> {
-            if (mContents.getText() != null && !mContents.getText().toString().trim().isEmpty() || !CheckLists.getChecklists(mData).isEmpty()) {
-                saveNote(getIntent());
-            } else {
+            if (!hasValidContent()) {
                 sCommonUtils.toast(getString(R.string.text_empty), this).show();
+                return;
             }
+            if (mNoteID != -1 && !hasUnsavedChanges()) {
+                return;
+            }
+            saveNote(false);
         });
 
         getOnBackPressedDispatcher().addCallback(new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                exit().execute();
+                if (!isSaving) {
+                    exit().execute();
+                }
             }
         });
     }
 
-    private void hideKeyBoard() {
-        if (mContents != null) {
-            InputMethodManager imm = (InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
-            imm.hideSoftInputFromWindow(mContents.getWindowToken(), 0);
+    private List<CheckListsEntry> getValidChecklistItems() {
+        List<CheckListsEntry> validItems = new ArrayList<>();
+        for (CheckListsEntry item : mData) {
+            if (item.getTitle() != null && !item.getTitle().trim().isEmpty()) {
+                validItems.add(item);
+            }
         }
+        return validItems;
     }
 
-    private void deleteNote(Intent intent) {
-        intent.putExtra("id", mNoteID);
-        intent.putExtra("toDelete", true);
-        setResult(Activity.RESULT_OK, intent);
+    private boolean hasValidContent() {
+        if (isChecklist) {
+            return !getValidChecklistItems().isEmpty();
+        }
+        return mContents.getText() != null && !mContents.getText().toString().trim().isEmpty();
+    }
+
+    private boolean hasUnsavedChanges() {
+        if (isChecklist) {
+            String currentChecklist = CheckLists.getChecklistString(getValidChecklistItems());
+            return mNoteID == -1
+                    ? !currentChecklist.isEmpty()
+                    : !currentChecklist.equals(mNote) || mHidden.isChecked() != mSavedHidden;
+        }
+        String currentText = mContents.getText() != null ? mContents.getText().toString().trim() : "";
+        return mNoteID == -1
+                ? !currentText.isEmpty()
+                : !currentText.equals(mNote)
+                || mSelectedColorBg != mSavedColorBg
+                || mSelectedColorTxt != mSavedColorTxt
+                || mHidden.isChecked() != mSavedHidden;
+    }
+
+    private void onContentOrStyleModified() {
+        isNoteModified = true;
+        updateSaveButtonState();
+    }
+
+    private void launchReadingMode() {
+        if (hasSavedChanges) {
+            setResult(Activity.RESULT_OK, buildResultIntent());
+        }
+        Intent readOnlyMode = new Intent(this, ReadNoteActivity.class);
+        readOnlyMode.putExtra(ReadNoteActivity.NOTE_INTENT, mNote);
+        startActivity(readOnlyMode);
         finish();
     }
 
-    private void saveNote(Intent intent) {
-        intent.putExtra("note", isChecklist ? CheckLists.getChecklistString(mData) : Objects.requireNonNull(mContents.getText()).toString().trim());
-        intent.putExtra("hidden", mHidden.isChecked());
-        intent.putExtra("colorBackground", isChecklist ? android.R.color.transparent : mSelectedColorBg);
-        intent.putExtra("colorText", isChecklist ? sNotzColor.getAppAccentColor(this) : mSelectedColorTxt);
-        intent.putExtra("id", mNoteID != -1 ? mNoteID : sNotzUtils.generateNoteID(this));
-        intent.putExtra("isUpdate", mNoteID != -1);
-        if (!isChecklist) {
-            sNotzColor.updateRandomColorCode(this);
+    private void hideKeyBoard() {
+        if (mContents != null) {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) {
+                imm.hideSoftInputFromWindow(mContents.getWindowToken(), 0);
+            }
         }
-        setResult(Activity.RESULT_OK, intent);
+    }
+
+    private void deleteNote() {
+        if (isSaving) return;
+
+        new sExecutor() {
+            private final Activity activity = NoteActivity.this;
+            private List<sNotzEntry> data;
+            private ProgressDialog progressDialog;
+
+            @Override
+            public void onPreExecute() {
+                progressDialog = new ProgressDialog(activity);
+                progressDialog.setIcon(R.mipmap.ic_launcher);
+                progressDialog.setTitle(R.string.deleting_status_text);
+                progressDialog.startDialog();
+                isSaving = true;
+                data = sNotzData.getRawData(activity);
+            }
+
+            @Override
+            public void doInBackground() {
+                for (int i = 0; i < data.size(); i++) {
+                    if (data.get(i).getNoteID() == mNoteID) {
+                        data.remove(i);
+                        break;
+                    }
+                }
+                sNotzUtils.updateDataBase(data, activity);
+            }
+
+            @Override
+            public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                progressDialog.dismissDialog();
+                isSaving = false;
+                Intent resultIntent = new Intent();
+                resultIntent.putExtra("id", mNoteID);
+                resultIntent.putExtra("action", "deleted");
+                setResult(Activity.RESULT_OK, resultIntent);
+                finish();
+            }
+        }.execute();
+    }
+
+    private void saveNote(boolean exitAfterSave) {
+        if (isSaving) return;
+
+        new sExecutor() {
+            private final Activity activity = NoteActivity.this;
+            private boolean isHidden, isUpdate;
+            private int bgColor, noteId, txtColor;
+            private List<sNotzEntry> data;
+            private long timestamp;
+            private ProgressDialog progressDialog;
+            private String noteContent;
+
+            @Override
+            public void onPreExecute() {
+                progressDialog = new ProgressDialog(activity);
+                progressDialog.setIcon(R.mipmap.ic_launcher);
+                progressDialog.setTitle(R.string.saving_status_text);
+                progressDialog.startDialog();
+                isSaving = true;
+                if (isChecklist) {
+                    noteContent = CheckLists.getChecklistString(getValidChecklistItems());
+                } else {
+                    noteContent = Objects.requireNonNull(mContents.getText()).toString().trim();
+                }
+                isHidden = mHidden.isChecked();
+                bgColor = isChecklist ? android.R.color.transparent : mSelectedColorBg;
+                txtColor = isChecklist ? sNotzColor.getAppAccentColor(activity) : mSelectedColorTxt;
+                isUpdate = (mNoteID != -1);
+                noteId = isUpdate ? mNoteID : sNotzUtils.generateNoteID(activity);
+                timestamp = System.currentTimeMillis();
+
+                data = sNotzData.getRawData(activity);
+            }
+
+            @Override
+            public void doInBackground() {
+                sNotzEntry entry = new sNotzEntry(noteContent, timestamp, isHidden, bgColor, txtColor, noteId);
+
+                if (isUpdate) {
+                    boolean updated = false;
+                    for (int i = 0; i < data.size(); i++) {
+                        if (data.get(i).getNoteID() == noteId) {
+                            data.set(i, entry);
+                            updated = true;
+                            break;
+                        }
+                    }
+                    if (!updated) {
+                        data.add(entry);
+                    }
+                } else {
+                    data.add(entry);
+                }
+
+                if (!isChecklist) {
+                    sNotzColor.updateRandomColorCode(activity);
+                }
+
+                sNotzUtils.updateDataBase(data, activity);
+            }
+
+            @Override
+            public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                progressDialog.dismissDialog();
+                isSaving = false;
+
+                mNoteID = noteId;
+                mNote = noteContent;
+                mSavedColorBg = bgColor;
+                mSavedColorTxt = txtColor;
+                mSavedHidden = isHidden;
+                mSavedDate = timestamp;
+                isNoteModified = false;
+
+                hasSavedChanges = true;
+                if (!"added".equals(lastSavedAction)) {
+                    lastSavedAction = isUpdate ? "updated" : "added";
+                }
+
+                if (isChecklist) {
+                    for (CheckListsEntry item : mData) {
+                        item.isModified(false);
+                    }
+                }
+
+                mChecklist.setVisibility(View.GONE);
+                mReadingMode.setVisibility(isChecklist ? View.GONE : View.VISIBLE);
+
+                if (!isChecklist) {
+                    mColorBackground.setCardBackgroundColor(mSavedColorBg);
+                    mScrollView.setBackgroundColor(mSavedColorBg);
+                    mColorText.setCardBackgroundColor(mSavedColorTxt);
+                    mContents.setTextColor(mSavedColorTxt);
+                    mContents.setHintTextColor(mSavedColorTxt);
+                }
+
+                if (exitAfterSave) {
+                    finishWithResult();
+                }
+                updateSaveButtonState();
+            }
+        }.execute();
+    }
+
+    private Intent buildResultIntent() {
+        Intent resultIntent = new Intent();
+        resultIntent.putExtra("id", mNoteID);
+        resultIntent.putExtra("action", lastSavedAction);
+        resultIntent.putExtra("note", mNote);
+        resultIntent.putExtra("date", mSavedDate);
+        resultIntent.putExtra("hidden", mSavedHidden);
+        resultIntent.putExtra("colorBackground", mSavedColorBg);
+        resultIntent.putExtra("colorText", mSavedColorTxt);
+        return resultIntent;
+    }
+
+    private void finishWithResult() {
+        backupLastNote();
+        if (hasSavedChanges) {
+            setResult(Activity.RESULT_OK, buildResultIntent());
+        }
         finish();
     }
 
@@ -384,78 +593,108 @@ public class NoteActivity extends BaseActivity {
 
     private sExecutor exit() {
         return new sExecutor() {
-            boolean delete = false, mModified = false;
+            private boolean delete = false, mModified = false;
+            private final Activity activity = NoteActivity.this;
+            private ProgressDialog progressDialog;
+
             @Override
             public void onPreExecute() {
+                progressDialog = new ProgressDialog(activity);
+                progressDialog.setIcon(R.mipmap.ic_launcher);
+                progressDialog.setTitle(R.string.applying_status_text);
+                progressDialog.startDialog();
             }
 
             @Override
             public void doInBackground() {
                 if (isChecklist) {
-                    if (mNote != null && mNoteID == -1) {
-                        mModified = !CheckLists.getChecklistString(mData).isEmpty();
+                    boolean isEmptyChecklist = getValidChecklistItems().isEmpty();
+                    if (mNoteID == -1) {
                         delete = false;
+                        mModified = !isEmptyChecklist;
                     } else {
-                        if (isNoteModified) {
-                            mModified = true;
-                        } else {
-                            for (CheckListsEntry items : mData) {
-                                if (items.isModified()) {
-                                    mModified = true;
-                                }
-                                delete = items.getTitle().trim().isEmpty();
-                            }
-                        }
+                        delete = isEmptyChecklist;
+                        mModified = hasUnsavedChanges();
                     }
                 } else {
                     if (mNoteID == -1) {
                         delete = false;
-                        mModified = isNoteModified && !Objects.requireNonNull(mContents.getText()).toString().trim().isEmpty();
+                        mModified = hasUnsavedChanges();
                     } else {
                         delete = isNoteCleared();
-                        mModified = isNoteModified;
+                        mModified = hasUnsavedChanges();
                     }
                 }
             }
 
             @Override
             public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                progressDialog.dismissDialog();
                 if (delete) {
                     if (mNoteID == -1) {
-                        finish();
+                        finishWithResult();
                     } else {
-                        String[] mContents = Objects.requireNonNull(isChecklist ? sNotzWidgets.getWidgetText(mNote) : mNote).split("\\s+");
-                        new MaterialAlertDialogBuilder(NoteActivity.this)
+                        String previewText = Objects.requireNonNull(isChecklist ? sNotzWidgets.getWidgetText(mNote) : mNote);
+                        String[] words = previewText.split("\\s+");
+                        new MaterialAlertDialogBuilder(activity)
                                 .setIcon(R.mipmap.ic_launcher)
                                 .setTitle(R.string.app_name)
-                                .setMessage(getString(R.string.delete_sure_question, mContents.length <= 2 ? isChecklist ? sNotzWidgets.getWidgetText(mNote) : mNote :
-                                        mContents[0] + " " + mContents[1] + " " + mContents[2] + "..."))
-                                .setCancelable(false)
-                                .setNegativeButton(R.string.exit, (dialogInterface, i) -> finish())
-                                .setPositiveButton(R.string.delete, (dialogInterface, i) -> {
-                                    deleteNote(getIntent());
-                                    finish();
-                                }).show();
+                                .setMessage(getString(R.string.delete_sure_question, words.length <= 2 ? previewText :
+                                        words[0] + " " + words[1] + " " + words[2] + "..."))
+                                .setNeutralButton(R.string.exit, (dialogInterface, i) -> finishWithResult())
+                                .setPositiveButton(R.string.delete, (dialogInterface, i) -> deleteNote())
+                                .show();
                     }
                 } else if (mModified) {
-                    if (sCommonUtils.getBoolean("auto_save", false, NoteActivity.this)) {
-                        saveNote(getIntent());
+                    if (sCommonUtils.getBoolean("auto_save", false, activity)) {
+                        saveNote(true);
                     } else {
-                        new MaterialAlertDialogBuilder(NoteActivity.this)
+                        new MaterialAlertDialogBuilder(activity)
                                 .setIcon(R.mipmap.ic_launcher)
                                 .setTitle(R.string.warning)
-                                .setMessage(getString(discard_note))
-                                .setCancelable(false)
-                                .setNegativeButton(R.string.cancel, (dialog, which) -> {
-                                })
-                                .setPositiveButton(R.string.discard, (dialog, which) -> finish()
-                                ).show();
+                                .setMessage(getString(R.string.discard_note))
+                                .setNeutralButton(R.string.discard, (dialog, which) -> finishWithResult())
+                                .setPositiveButton(R.string.save_exit, (dialog, which) -> saveNote(true))
+                                .show();
                     }
                 } else {
-                    finish();
+                    finishWithResult();
                 }
             }
         };
+    }
+
+    private void backupLastNote() {
+        String currentContent;
+        if (isChecklist) {
+            currentContent = CheckLists.getChecklistString(getValidChecklistItems());
+        } else {
+            currentContent = mContents.getText() != null ? mContents.getText().toString().trim() : "";
+        }
+
+        if (currentContent.isEmpty() && mNote != null && !mNote.trim().isEmpty()) {
+            currentContent = mNote;
+        }
+
+        if (currentContent.isEmpty()) {
+            return;
+        }
+
+        sFileUtils.create(currentContent, new File(getExternalFilesDir("autoBackup"), "lastNote.txt"));
+    }
+
+    private void updateSaveButtonState() {
+        boolean canSave = hasValidContent() && hasUnsavedChanges();
+        mSave.setEnabled(canSave);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isFinishing()) {
+            backupLastNote();
+        }
     }
 
 }

@@ -93,7 +93,7 @@
                 android:visibility="gone" />
         </com.google.android.material.card.MaterialCardView>
 
-        <include layout="@layout/progress_bar" />
+        <include layout="@layout/layout_progress" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view"

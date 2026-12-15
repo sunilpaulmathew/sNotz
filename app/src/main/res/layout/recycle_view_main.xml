@@ -8,7 +8,8 @@
     app:cardUseCompatPadding="true"
     android:layout_gravity="center"
     android:longClickable="false"
-    app:cardCornerRadius="10dp" >
+    app:cardCornerRadius="10dp"
+    app:strokeWidth="0dp" >
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -53,7 +54,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent" >
 
-                        <include layout="@layout/progress_bar" />
+                        <include layout="@layout/layout_progress" />
                 </FrameLayout>
 
                 <androidx.appcompat.widget.AppCompatImageButton

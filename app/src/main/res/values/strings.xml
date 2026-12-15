@@ -2,10 +2,13 @@
     <string name="app_name" translatable="false">sNotz</string>
 
     <string name="about">About</string>
+    <string name="activated">activated</string>
     <string name="add_new">Add New</string>
     <string name="add_text_hint">Add text here…</string>
     <string name="app_name_summary" translatable="false">An open-source, privacy-friendly, and completely offline application to manage notes</string>
-    <string name="activated">activated</string>
+    <string name="app_theme_amoled">Amoled black</string>
+    <string name="app_theme_amoled_description">Save battery and offer a sleek, modern look</string>
+    <string name="applying_status_text">Applying…</string>
     <string name="authenticate">Authenticate</string>
     <string name="authentication_error">Authentication Error: %s</string>
     <string name="authentication_failed">Authentication Failed</string>
@@ -48,6 +51,7 @@
     <string name="deactivated">deactivated</string>
     <string name="delete">Delete</string>
     <string name="delete_sure_question">Delete %s?</string>
+    <string name="deleting_status_text">Deleting…</string>
     <string name="developed_by">Made with \u2665 by</string>
     <string name="discard">Discard</string>
     <string name="discard_note">Discard changes made on this page?</string>
@@ -117,8 +121,10 @@
     <string name="restore_notes_summary">Restore notes from a backup file</string>
     <string name="restore_notes_question">Restore notes from selected file?</string>
     <string name="reverse_order">Reverse Order</string>
+    <string name="save_exit">Save and Exit</string>
     <string name="save_text">Save as Text</string>
     <string name="save_text_message">The selected note is exported as %s</string>
+    <string name="saving_status_text">Saving…</string>
     <string name="search_hint">Search…</string>
     <string name="security">Security</string>
     <string name="settings">Settings</string>

@@ -55,7 +55,7 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
         </FrameLayout>
 
-        <include layout="@layout/progress_bar" />
+        <include layout="@layout/layout_progress" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view_checklist"

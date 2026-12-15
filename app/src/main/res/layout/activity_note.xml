@@ -33,10 +33,10 @@
                     android:id="@+id/checklist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="end|center"
                     app:srcCompat="@drawable/ic_checklist"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_gravity="end|center"
+                    android:scaleType="fitCenter"
                     android:background="@null"
                     android:visibility="gone"
                     android:gravity="center" />
@@ -45,10 +45,10 @@
                     android:id="@+id/reading_mode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="end|center"
                     app:srcCompat="@drawable/ic_reading_mode"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_gravity="end|center"
+                    android:scaleType="fitCenter"
                     android:background="@null"
                     android:gravity="center" />
 
@@ -56,10 +56,10 @@
                     android:id="@+id/az_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="end|center"
                     app:srcCompat="@drawable/ic_sort_az"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_gravity="end|center"
+                    android:scaleType="fitCenter"
                     android:background="@null"
                     android:visibility="gone" />
 
@@ -76,12 +76,11 @@
                     android:id="@+id/save_button"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
                     android:layout_gravity="end|center"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginEnd="10dp"
                     app:srcCompat="@drawable/ic_save"
+                    android:scaleType="fitCenter"
                     android:background="@null"
-                    android:visibility="gone"
                     android:gravity="center" />
             </androidx.appcompat.widget.LinearLayoutCompat>
         </FrameLayout>

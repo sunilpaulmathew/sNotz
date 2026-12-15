@@ -72,7 +72,7 @@ public class Security {
         }.show();
     }
 
-    public static void authenticate(boolean login, SettingsAdapter adapter, int position, Activity activity) {
+    public static void authenticate(boolean login, SettingsAdapter adapter, int itemID, Activity activity) {
         new AuthenticatorInterface(login, activity.getString(R.string.authenticate), activity) {
 
             @Override
@@ -82,20 +82,20 @@ public class Security {
                     if (login) {
                         // Launch MainActivity
                         launchMainActivity(activity);
-                    } else if (position == 5) {
+                    } else if (itemID == 6) {
                         removePIN(activity);
                         sCommonUtils.toast(activity.getString(R.string.pin_protection_status, activity.getString(R.string.deactivated)), activity).show();
-                    } else if (position == 6) {
+                    } else if (itemID == 7) {
                         sCommonUtils.saveBoolean("hidden_note", !sCommonUtils.getBoolean("hidden_note", false, activity), activity);
                         AppSettings.setReloadIntent(activity.getIntent(), activity);
                         activity.finish();
-                    } else if (position == 18) {
+                    } else if (itemID == 19) {
                         sFileUtils.delete(new File(activity.getFilesDir(),"snotz"));
                         AppSettings.setReloadIntent(activity.getIntent(), activity);
                         activity.finish();
                     }
                     if (adapter != null) {
-                        adapter.notifyItemChanged(position);
+                        adapter.updateData(AppSettings.getData(activity));
                     }
                 }
             }

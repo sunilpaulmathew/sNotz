@@ -5,6 +5,22 @@
         <item name="colorSecondary">?android:attr/textColorSecondary</item>
     </style>
 
+    <style name="AppTheme.Amoled" parent="AppTheme">
+        <item name="android:colorBackground">@color/colorBlack</item>
+        <item name="android:windowBackground">@color/colorBlack</item>
+        <item name="colorSurface">@color/colorBlack</item>
+        <item name="colorSurfaceDim">@color/colorBlack</item>
+        <item name="colorSurfaceBright">#121212</item>
+        <item name="colorSurfaceContainerLowest">@color/colorBlack</item>
+        <item name="colorSurfaceContainerLow">@color/colorBlack</item>
+        <item name="colorSurfaceContainer">#0A0A0A</item>
+        <item name="colorSurfaceContainerHigh">#121212</item>
+        <item name="colorSurfaceContainerHighest">#1A1A1A</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorOutline">#333333</item>
+        <item name="colorOutlineVariant">#1F1F1F</item>
+    </style>
+
     <style name="AppTheme.Transparent" parent="AppTheme">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

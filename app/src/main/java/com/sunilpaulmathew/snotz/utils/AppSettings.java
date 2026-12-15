@@ -14,13 +14,20 @@ import android.text.Editable;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
+import com.google.android.material.color.DynamicColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.sunilpaulmathew.snotz.BuildConfig;
+import com.sunilpaulmathew.snotz.MainActivity;
 import com.sunilpaulmathew.snotz.R;
 import com.sunilpaulmathew.snotz.interfaces.EditTextInterface;
+import com.sunilpaulmathew.snotz.utils.serializableItems.SettingsEntry;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 
@@ -28,11 +35,16 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.Dialog.sSingleChoiceDialog;
 import in.sunilpaulmathew.sCommon.Dialog.sSingleItemDialog;
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
+import in.sunilpaulmathew.sCommon.ThemeUtils.sThemeUtils;
 
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on October 14, 2021
  */
 public class AppSettings {
+
+    public static boolean isAmoledBlackEnabled(Context context) {
+        return sThemeUtils.isDarkTheme(context) && sCommonUtils.getBoolean("amoledTheme", false, context);
+    }
 
     private static int getRowPosition(Context context) {
         return sCommonUtils.getInt("span_count", 0, context);
@@ -76,7 +88,51 @@ public class AppSettings {
         }
     }
 
-    public static String getFontStyle(Context context) {
+    public static ArrayList<SettingsEntry> getData(Context context) {
+        ArrayList<SettingsEntry> mData = new ArrayList<>();
+        mData.add(new SettingsEntry(context.getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")", context.getString(R.string.copyright, context.getString(R.string.copyright_text)), sCommonUtils.getDrawable(R.drawable.ic_info, context), 1));
+        mData.add(new SettingsEntry(context.getString(R.string.app_theme), sThemeUtils.getAppTheme(context), sCommonUtils.getDrawable(R.drawable.ic_theme, context), 2));
+        mData.add(new SettingsEntry(context.getString(R.string.app_theme_amoled), context.getString(R.string.app_theme_amoled_description), sCommonUtils.getDrawable(R.drawable.ic_amoled_theme, context), 3));
+        mData.add(new SettingsEntry(context.getString(R.string.color_accent), context.getString(R.string.color_accent_summary), sCommonUtils.getDrawable(R.drawable.ic_rgb, context), 4));
+        mData.add(new SettingsEntry(context.getString(R.string.security)));
+        if (Utils.isFingerprintAvailable(context)) {
+            mData.add(new SettingsEntry(context.getString(R.string.biometric_lock), context.getString(R.string.biometric_lock_summary), sCommonUtils.getDrawable(R.drawable.ic_fingerprint, context), 5));
+        } else {
+            mData.add(new SettingsEntry(context.getString(R.string.pin_protection), context.getString(R.string.pin_protection_message), sCommonUtils.getDrawable(R.drawable.ic_lock, context), 6));
+        }
+        mData.add(new SettingsEntry(context.getString(R.string.show_hidden_notes), context.getString(R.string.show_hidden_notes_summary), sCommonUtils.getDrawable(R.drawable.ic_eye, context), 7));
+        mData.add(new SettingsEntry(context.getString(R.string.customize_note)));
+        if (!sNotzColor.isRandomColorScheme(context)) {
+            mData.add(new SettingsEntry(context.getString(R.string.note_color_background), context.getString(R.string.color_select_dialog, context.getString(R.string.note_color_background)), sCommonUtils.getDrawable(R.drawable.ic_color, context), 8));
+            mData.add(new SettingsEntry(context.getString(R.string.note_color_text), context.getString(R.string.color_select_dialog, context.getString(R.string.note_color_text)), sCommonUtils.getDrawable(R.drawable.ic_text_color, context), 9));
+        }
+        mData.add(new SettingsEntry(context.getString(R.string.note_color_random), context.getString(R.string.note_color_random_summary), sCommonUtils.getDrawable(R.drawable.ic_colorize, context), 10));
+        mData.add(new SettingsEntry(context.getString(R.string.auto_save), context.getString(R.string.auto_save_summary), sCommonUtils.getDrawable(R.drawable.ic_save, context), 11));
+        mData.add(new SettingsEntry(context.getString(R.string.check_list_widget_color), context.getString(R.string.check_list_widget_color_summary), sCommonUtils.getDrawable(R.drawable.ic_checklist, context), 12));
+        mData.add(new SettingsEntry(context.getString(R.string.notes_in_row), getRows(context), sCommonUtils.getDrawable(R.drawable.ic_row, context), 13));
+        mData.add(new SettingsEntry(context.getString(R.string.font_size), context.getString(R.string.font_size_summary, "" + sCommonUtils.getInt("font_size", 18, context)),
+                sCommonUtils.getDrawable(R.drawable.ic_format_size, context), 14));
+        mData.add(new SettingsEntry(context.getString(R.string.text_style), getFontStyle(context), sCommonUtils.getDrawable(R.drawable.ic_text_style, context), 15));
+        mData.add(new SettingsEntry(context.getString(R.string.misc)));
+        mData.add(new SettingsEntry(context.getString(R.string.backup_notes_auto), context.getString(R.string.backup_notes_auto_summary), sCommonUtils.getDrawable(R.drawable.ic_backup_auto, context), 16));
+        if (!sNotzData.isNotesEmpty(context)) {
+            mData.add(new SettingsEntry(context.getString(R.string.backup_notes), context.getString(R.string.backup_notes_summary), sCommonUtils.getDrawable(R.drawable.ic_backup, context), 17));
+        }
+        mData.add(new SettingsEntry(context.getString(R.string.restore_notes), context.getString(R.string.restore_notes_summary), sCommonUtils.getDrawable(R.drawable.ic_restore, context), 18));
+        if (!sNotzData.isNotesEmpty(context)) {
+            mData.add(new SettingsEntry(context.getString(R.string.clear_notes), context.getString(R.string.clear_notes_summary), sCommonUtils.getDrawable(R.drawable.ic_clear, context), 19));
+        }
+        mData.add(new SettingsEntry(context.getString(R.string.invite_friends), context.getString(R.string.invite_friends_Summary), sCommonUtils.getDrawable(R.drawable.ic_share, context), 20));
+        mData.add(new SettingsEntry(context.getString(R.string.welcome_note), context.getString(R.string.welcome_note_summary), sCommonUtils.getDrawable(R.drawable.ic_home, context), 21));
+        mData.add(new SettingsEntry(context.getString(R.string.translations), context.getString(R.string.translations_summary), sCommonUtils.getDrawable(R.drawable.ic_translate, context), 22));
+        mData.add(new SettingsEntry(context.getString(R.string.rate_us), context.getString(R.string.rate_us_Summary), sCommonUtils.getDrawable(R.drawable.ic_rate, context), "https://play.google.com/store/apps/details?id=com.sunilpaulmathew.snotz"));
+        mData.add(new SettingsEntry(context.getString(R.string.support), context.getString(R.string.support_summary), sCommonUtils.getDrawable(R.drawable.ic_support, context), "https://t.me/smartpack_kmanager"));
+        mData.add(new SettingsEntry(context.getString(R.string.credits), context.getString(R.string.credits_summary), sCommonUtils.getDrawable(R.drawable.ic_credits, context), "https://github.com/sunilpaulmathew/sNotz/blob/master/Credits.md"));
+        mData.add(new SettingsEntry(context.getString(R.string.faq), context.getString(R.string.faq_summary), sCommonUtils.getDrawable(R.drawable.ic_faq, context), "https://sunilpaulmathew.github.io/sNotz/faq/"));
+        return mData;
+    }
+
+    private static String getFontStyle(Context context) {
         String style = sCommonUtils.getString("font_style", "bold|italic", context);
         switch (style) {
             case "regular":
@@ -132,6 +188,30 @@ public class AppSettings {
         if (backupFrom.exists() && !sNotzData.getRawData(context).isEmpty() && backupFrom.length() != backupTo.length()) {
             Executors.newSingleThreadExecutor().execute(() -> sFileUtils.copy(backupFrom, backupTo));
         }
+    }
+
+    public static void initializeAppTheme(Activity activity) {
+        DynamicColors.applyToActivityIfAvailable(activity);
+        int appTheme = sCommonUtils.getInt("appTheme", 0, activity);
+        switch (appTheme) {
+            case 1:
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                break;
+            case 2:
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+                break;
+            default:
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+                break;
+        }
+        activity.getTheme().applyStyle(isAmoledBlackEnabled(activity) ? R.style.AppTheme_Amoled : R.style.AppTheme, true);
+    }
+
+    public static void restartApp(Activity activity) {
+        Intent mainActivity = new Intent(activity, MainActivity.class);
+        mainActivity.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        activity.startActivity(mainActivity);
+        activity.finish();
     }
 
     public static void setRecreateIntent(Intent intent, Activity activity) {

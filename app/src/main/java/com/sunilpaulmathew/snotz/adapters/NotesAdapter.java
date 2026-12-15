@@ -21,6 +21,8 @@ import com.sunilpaulmathew.snotz.utils.sNotzWidgets;
 import com.sunilpaulmathew.snotz.utils.serializableItems.sNotzEntry;
 
 import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -63,34 +65,41 @@ public class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.ViewHolder> 
     }
 
     public void updateData(List<sNotzEntry> newData) {
+        final List<sNotzEntry> oldList = new ArrayList<>(this.data);
+        final List<sNotzEntry> newList = (newData != null) ? new ArrayList<>(newData) : Collections.emptyList();
+
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
-                return data.size();
+                return oldList.size();
             }
 
             @Override
             public int getNewListSize() {
-                return newData.size();
+                return newList.size();
             }
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                return data.get(oldItemPosition).getNoteID() == newData.get(newItemPosition).getNoteID();
+                return oldList.get(oldItemPosition).getNoteID() == newList.get(newItemPosition).getNoteID();
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                sNotzEntry oldItem = data.get(oldItemPosition);
-                sNotzEntry newItem = newData.get(newItemPosition);
-
-                return Objects.equals(oldItem.toString(), newItem.toString());
+                sNotzEntry oldItem = oldList.get(oldItemPosition);
+                sNotzEntry newItem = newList.get(newItemPosition);
+                return oldItem.getNoteID() == newItem.getNoteID()
+                        && oldItem.isHidden() == newItem.isHidden()
+                        && oldItem.getColorBackground() == newItem.getColorBackground()
+                        && oldItem.getColorText() == newItem.getColorText()
+                        && oldItem.getTimeStamp() == newItem.getTimeStamp()
+                        && Objects.equals(oldItem.getNote(), newItem.getNote());
             }
         });
 
         this.data.clear();
-        this.data.addAll(newData);
-        notifyItemRangeChanged(0, getItemCount());
+        this.data.addAll(newList);
+
         diffResult.dispatchUpdatesTo(this);
     }
 
@@ -160,7 +169,6 @@ public class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.ViewHolder> 
             mExpand.setColorFilter(notesEntry.getColorText());
             mMenu.setColorFilter(notesEntry.getColorText());
             mRVCard.setCardBackgroundColor(notesEntry.getColorBackground());
-            mRVCard.setStrokeColor(notesEntry.getColorBackground());
             mDate.setText(DateFormat.getDateTimeInstance().format(notesEntry.getTimeStamp()));
             mDate.setTextColor(notesEntry.getColorText());
             mDate.setVisibility(View.VISIBLE);

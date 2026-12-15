@@ -1,7 +1,5 @@
 package com.sunilpaulmathew.snotz.fragments;
 
-import static com.sunilpaulmathew.snotz.utils.sNotzUtils.updateDataBase;
-
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
@@ -106,7 +104,6 @@ public class sNotzFragment extends Fragment {
         mAppTitle.setTextColor(sNotzColor.getAppAccentColor(requireActivity()));
         mSettingsButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
         mQRCodeButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
-        mProgressBar.setBackgroundColor(sCommonUtils.getColor(R.color.color_black, requireActivity()));
         mProgressBar.setIndeterminateTintList(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
         mSearchButton.setIconTint(ColorStateList.valueOf(sNotzColor.getAppAccentColor(requireActivity())));
         mSearchWord.setTextColor(sNotzColor.getAppAccentColor(requireActivity()));
@@ -115,6 +112,95 @@ public class sNotzFragment extends Fragment {
 
         mSearchWord.setTextColor(Color.RED);
 
+        mNotesAdapter = new NotesAdapter(new CopyOnWriteArrayList<>(), mSpanCount, new NotesAdapter.ClickListener() {
+            @Override
+            public void onItemClick(sNotzEntry notesEntry, int position, boolean positionExpanded) {
+                mPositionExpanded = positionExpanded;
+                Intent editNote = getIntent(notesEntry);
+                addItem.launch(editNote);
+            }
+
+            @Override
+            public void onMenuClick(sNotzEntry notesEntry, int position, boolean positionExpanded) {
+                mPositionExpanded = positionExpanded;
+                List<MenuEntry> menu = new CopyOnWriteArrayList<>();
+                menu.add(new MenuEntry(getString(R.string.edit), R.drawable.ic_note, 0));
+                menu.add(new MenuEntry(getString(R.string.share), R.drawable.ic_share, 1));
+                menu.add(new MenuEntry(getString(R.string.duplicate), R.drawable.ic_duplicate, 2));
+                menu.add(new MenuEntry(getString(R.string.hidden_note), R.drawable.ic_eye, true, notesEntry.isHidden(), 3));
+                if (sNotzReminders.isReminderSet(notesEntry.getNoteID(), requireActivity())) {
+                    menu.add(new MenuEntry(getString(R.string.reminder_manage), R.drawable.ic_notification_on, 4));
+                } else {
+                    menu.add(new MenuEntry(getString(R.string.reminder_set), R.drawable.ic_notification, 4));
+                }
+                menu.add(new MenuEntry(getString(R.string.qr_code_generate), R.drawable.ic_qr_code, 5));
+                if (!notesEntry.isChecklist()) {
+                    menu.add(new MenuEntry(getString(R.string.reading_mode), R.drawable.ic_reading_mode, 6));
+                }
+                menu.add(new MenuEntry(getString(R.string.save_text), R.drawable.ic_save, 7));
+                menu.add(new MenuEntry(getString(R.string.delete), R.drawable.ic_delete, 8));
+
+                new BottomMenuDialog(menu,
+                        R.mipmap.ic_launcher,
+                        notesEntry.isChecklist() ? Objects.requireNonNull(sNotzWidgets.getWidgetText(
+                                notesEntry.getNote())) : notesEntry.getNote(),
+                        requireActivity()) {
+                    @Override
+                    public void onMenuItemClicked(int menuID) {
+                        switch (menuID) {
+                            case 0:
+                                Intent editNote = getIntent(notesEntry);
+                                addItem.launch(editNote);
+                                break;
+                            case 1:
+                                sNotzUtils.shareNote(notesEntry.getNote(), requireActivity());
+                                break;
+                            case 2:
+                                addNote(notesEntry, position).execute();
+                                break;
+                            case 3:
+                                hideNote(notesEntry, position).execute();
+                                sCommonUtils.toast(getString(R.string.hidden_note_message), requireActivity()).show();
+                                break;
+                            case 4:
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && Utils.isPermissionDenied(Manifest.permission.POST_NOTIFICATIONS, requireActivity())) {
+                                    Intent intent = new Intent(requireActivity(), NotificationRequestActivity.class);
+                                    startActivity(intent);
+                                } else {
+                                    sNotzReminders.launchReminderMenu(notesEntry.getNote(), notesEntry.getNoteID(), requireActivity());
+                                }
+                                break;
+                            case 5:
+                                new QRCodeUtils(notesEntry.getNote(), null, requireActivity()).generateQRCode().execute();
+                                break;
+                            case 6:
+                                Intent readOnlyMode = new Intent(requireActivity(), ReadNoteActivity.class);
+                                readOnlyMode.putExtra(ReadNoteActivity.NOTE_INTENT, notesEntry.getNote());
+                                startActivity(readOnlyMode);
+                                break;
+                            case 7:
+                                if (Build.VERSION.SDK_INT < 29 && Utils.isPermissionDenied(android.Manifest.permission.WRITE_EXTERNAL_STORAGE, requireActivity())) {
+                                    Utils.requestPermission(new String[] {
+                                            Manifest.permission.WRITE_EXTERNAL_STORAGE
+                                    }, requireActivity());
+                                } else {
+                                    new SaveAsTextDialog(notesEntry.getNote(), requireActivity());
+                                }
+                                break;
+                            case 8:
+                                deleteNote(position).execute();
+                                break;
+                        }
+                    }
+                };
+            }
+            @Override
+            public void scrollToPosition(int position) {
+                if (position == RecyclerView.NO_POSITION) return;
+                mRecyclerView.smoothScrollToPosition(position);
+            }
+        });
+
         GridLayoutManager mLayoutManager = new GridLayoutManager(requireContext(), Utils.getSpanCount(requireActivity())) {
             @Override
             public boolean supportsPredictiveItemAnimations() {
@@ -122,10 +208,11 @@ public class sNotzFragment extends Fragment {
             }
         };
         mRecyclerView.setLayoutManager(mLayoutManager);
+        mRecyclerView.setAdapter(mNotesAdapter);
 
         mSpanCount = mLayoutManager.getSpanCount();
 
-        loadUI(mProgressBar, mSearchText).execute();
+        loadUI(mSearchText).execute();
 
         /*
          * Based on the following Stack Overflow discussion
@@ -222,7 +309,7 @@ public class sNotzFragment extends Fragment {
             }
             @Override
             public void afterTextChanged(Editable s) {
-                loadUI(mProgressBar, s.toString().toLowerCase()).execute();
+                loadUI(s.toString().toLowerCase()).execute();
             }
         });
 
@@ -262,7 +349,7 @@ public class sNotzFragment extends Fragment {
         mSortButton.setOnClickListener(v -> new SortOptionsDialog(requireActivity()) {
             @Override
             public void onItemClicked() {
-                loadUI(mProgressBar, mSearchText).execute();
+                loadUI(mSearchText).execute();
             }
         });
 
@@ -309,7 +396,7 @@ public class sNotzFragment extends Fragment {
             @Override
             public void doInBackground() {
                 data.add(entry);
-                updateDataBase(data, requireActivity());
+                sNotzUtils.updateDataBase(data, requireActivity());
             }
 
             @Override
@@ -345,7 +432,7 @@ public class sNotzFragment extends Fragment {
                         break;
                     }
                 }
-                updateDataBase(data, requireActivity());
+                sNotzUtils.updateDataBase(data, requireActivity());
             }
 
             @Override
@@ -392,7 +479,7 @@ public class sNotzFragment extends Fragment {
 
                 if (targetPosition != -1) {
                     data.set(targetPosition, entry);
-                    updateDataBase(data, requireActivity());
+                    sNotzUtils.updateDataBase(data, requireActivity());
                 } else {
                     invalidPosition = true;
                 }
@@ -420,13 +507,13 @@ public class sNotzFragment extends Fragment {
         };
     }
 
-    private sExecutor loadUI(ContentLoadingProgressBar progressBar, String searchText) {
+    private sExecutor loadUI(String searchText) {
         return new sExecutor() {
             private final Activity activity = requireActivity();
 
             @Override
             public void onPreExecute() {
-                progressBar.setVisibility(View.VISIBLE);
+                mProgressBar.setVisibility(View.VISIBLE);
             }
 
             @Override
@@ -434,115 +521,14 @@ public class sNotzFragment extends Fragment {
                 mData = sNotzData.getData(activity, searchText);
             }
 
-            private Intent getIntent(sNotzEntry notesEntry) {
-                Intent editNote = new Intent(activity, NoteActivity.class);
-                editNote.putExtra(NoteActivity.NOTE_INTENT, notesEntry.getNote());
-                editNote.putExtra(NoteActivity.NOTE_ID_INTENT, notesEntry.getNoteID());
-                editNote.putExtra(NoteActivity.HIDDEN_INTENT, notesEntry.isHidden());
-                editNote.putExtra(NoteActivity.COLOR_BG_INTENT, notesEntry.getColorBackground());
-                editNote.putExtra(NoteActivity.COLOR_TXT_INTENT, notesEntry.getColorText());
-                return editNote;
-            }
-
             @Override
             public void onPostExecute() {
                 if (!isAdded()) return;
 
-                mNotesAdapter = new NotesAdapter(mData, mSpanCount, new NotesAdapter.ClickListener() {
-                    @Override
-                    public void onItemClick(sNotzEntry notesEntry, int position, boolean positionExpanded) {
-                        mPositionExpanded = positionExpanded;
-                        Intent editNote = getIntent(notesEntry);
-                        addItem.launch(editNote);
-                    }
-
-                    @Override
-                    public void onMenuClick(sNotzEntry notesEntry, int position, boolean positionExpanded) {
-                        mPositionExpanded = positionExpanded;
-                        List<MenuEntry> menu = new CopyOnWriteArrayList<>();
-                        menu.add(new MenuEntry(getString(R.string.edit), R.drawable.ic_note, 0));
-                        menu.add(new MenuEntry(getString(R.string.share), R.drawable.ic_share, 1));
-                        menu.add(new MenuEntry(getString(R.string.duplicate), R.drawable.ic_duplicate, 2));
-                        menu.add(new MenuEntry(getString(R.string.hidden_note), R.drawable.ic_eye, true, notesEntry.isHidden(), 3));
-                        if (sNotzReminders.isReminderSet(notesEntry.getNoteID(), activity)) {
-                            menu.add(new MenuEntry(getString(R.string.reminder_manage), R.drawable.ic_notification_on, 4));
-                        } else {
-                            menu.add(new MenuEntry(getString(R.string.reminder_set), R.drawable.ic_notification, 4));
-                        }
-                        menu.add(new MenuEntry(getString(R.string.qr_code_generate), R.drawable.ic_qr_code, 5));
-                        if (!notesEntry.isChecklist()) {
-                            menu.add(new MenuEntry(getString(R.string.reading_mode), R.drawable.ic_reading_mode, 6));
-                        }
-                        menu.add(new MenuEntry(getString(R.string.save_text), R.drawable.ic_save, 7));
-                        menu.add(new MenuEntry(getString(R.string.delete), R.drawable.ic_delete, 8));
-
-                        new BottomMenuDialog(menu,
-                                R.mipmap.ic_launcher,
-                                notesEntry.isChecklist() ? Objects.requireNonNull(sNotzWidgets.getWidgetText(
-                                        notesEntry.getNote())) : notesEntry.getNote(),
-                                activity) {
-                            @Override
-                            public void onMenuItemClicked(int menuID) {
-                                switch (menuID) {
-                                    case 0:
-                                        Intent editNote = getIntent(notesEntry);
-                                        addItem.launch(editNote);
-                                        break;
-                                    case 1:
-                                        sNotzUtils.shareNote(notesEntry.getNote(), activity);
-                                        break;
-                                    case 2:
-                                        addNote(notesEntry, position).execute();
-                                        break;
-                                    case 3:
-                                        hideNote(notesEntry, position).execute();
-                                        sCommonUtils.toast(getString(R.string.hidden_note_message), activity).show();
-                                        break;
-                                    case 4:
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && Utils.isPermissionDenied(Manifest.permission.POST_NOTIFICATIONS, activity)) {
-                                            Intent intent = new Intent(activity, NotificationRequestActivity.class);
-                                            startActivity(intent);
-                                        } else {
-                                            sNotzReminders.launchReminderMenu(notesEntry.getNote(), notesEntry.getNoteID(), activity);
-                                        }
-                                        break;
-                                    case 5:
-                                        new QRCodeUtils(notesEntry.getNote(), null, activity).generateQRCode().execute();
-                                        break;
-                                    case 6:
-                                        Intent readOnlyMode = new Intent(activity, ReadNoteActivity.class);
-                                        readOnlyMode.putExtra(ReadNoteActivity.NOTE_INTENT, notesEntry.getNote());
-                                        startActivity(readOnlyMode);
-                                        break;
-                                    case 7:
-                                        if (Build.VERSION.SDK_INT < 29 && Utils.isPermissionDenied(android.Manifest.permission.WRITE_EXTERNAL_STORAGE, activity)) {
-                                            Utils.requestPermission(new String[] {
-                                                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                                            }, activity);
-                                        } else {
-                                            new SaveAsTextDialog(notesEntry.getNote(), activity);
-                                        }
-                                        break;
-                                    case 8:
-                                        deleteNote(position).execute();
-                                        break;
-                                }
-                            }
-                        };
-                    }
-                    @Override
-                    public void scrollToPosition(int position) {
-                        if (position == RecyclerView.NO_POSITION) return;
-                        mRecyclerView.smoothScrollToPosition(position);
-                    }
-                });
-
-                if (mRecyclerView != null) {
-                    mRecyclerView.setAdapter(mNotesAdapter);
-                }
+                mNotesAdapter.updateData(mData);
 
                 mSearchText = searchText;
-                progressBar.setVisibility(View.GONE);
+                mProgressBar.setVisibility(View.GONE);
 
                 handleIntentRouting(activity);
             }
@@ -585,124 +571,70 @@ public class sNotzFragment extends Fragment {
     private final ActivityResultLauncher<Intent> addItem = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
-                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                    new sExecutor() {
-                        private boolean hidden, invalidPosition = false, isUpdate, toDelete;
-                        private final Activity activity = requireActivity();
-                        private int colorBackground, colorText, id;
-                        private List<sNotzEntry> data;
-                        private sNotzEntry item;
-                        private String note;
-                        private int actionType = 0;
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null && isAdded()) {
+                    Intent intent = result.getData();
+                    int id = intent.getIntExtra("id", Integer.MIN_VALUE);
+                    String action = intent.getStringExtra("action");
 
-                        @Override
-                        public void onPreExecute() {
-                            mProgressBar.setVisibility(View.VISIBLE);
-                            Intent intent = result.getData();
+                    if (id == Integer.MIN_VALUE || action == null) return;
 
-                            id = intent.getIntExtra("id", Integer.MIN_VALUE);
-                            toDelete = intent.getBooleanExtra("toDelete", false);
-                            isUpdate = intent.getBooleanExtra("isUpdate", false);
-                            hidden = intent.getBooleanExtra("hidden", false);
-                            colorBackground = intent.getIntExtra("colorBackground", Integer.MIN_VALUE);
-                            colorText = intent.getIntExtra("colorText", Integer.MIN_VALUE);
-                            note = intent.getStringExtra("note");
-
-                            data = sNotzData.getRawData(activity);
+                    int targetUiPosition = RecyclerView.NO_POSITION;
+                    for (int i = 0; i < mData.size(); i++) {
+                        if (mData.get(i).getNoteID() == id) {
+                            targetUiPosition = i;
+                            break;
                         }
+                    }
 
-                        @Override
-                        public void doInBackground() {
-                            int targetPositionInDb = RecyclerView.NO_POSITION;
+                    List<sNotzEntry> updatedList = new CopyOnWriteArrayList<>(mData);
 
-                            if (!isUpdate && !toDelete) {
-                                targetPositionInDb = 0;
+                    if ("deleted".equals(action)) {
+                        if (targetUiPosition != RecyclerView.NO_POSITION) {
+                            updatedList.remove(targetUiPosition);
+                            mData = updatedList;
+                            mNotesAdapter.updateData(mData);
+
+                            if (mPositionExpanded) {
+                                mNotesAdapter.reset();
+                                mPositionExpanded = false;
+                            }
+                        }
+                        return;
+                    }
+
+                    String note = intent.getStringExtra("note");
+                    if (note == null) return;
+
+                    long date = intent.getLongExtra("date", System.currentTimeMillis());
+                    boolean hidden = intent.getBooleanExtra("hidden", false);
+                    int colorBg = intent.getIntExtra("colorBackground", Integer.MIN_VALUE);
+                    int colorTxt = intent.getIntExtra("colorText", Integer.MIN_VALUE);
+
+                    sNotzEntry item = new sNotzEntry(note, date, hidden, colorBg, colorTxt, id);
+                    boolean showHidden = sCommonUtils.getBoolean("hidden_note", false, requireContext());
+
+                    if ("added".equals(action)) {
+                        if (!item.isHidden() || showHidden) {
+                            if (targetUiPosition == RecyclerView.NO_POSITION) {
+                                updatedList.add(0, item);
                             } else {
-                                for (int i = 0; i < data.size(); i++) {
-                                    if (data.get(i).getNoteID() == id) {
-                                        targetPositionInDb = i;
-                                        break;
-                                    }
-                                }
+                                updatedList.set(targetUiPosition, item);
                             }
-
-                            if (targetPositionInDb == RecyclerView.NO_POSITION) {
-                                invalidPosition = true;
-                                return;
-                            }
-
-                            if (toDelete) {
-                                actionType = 0;
-                                data.remove(targetPositionInDb);
-                            } else if (isUpdate) {
-                                item = new sNotzEntry(note, System.currentTimeMillis(), hidden, colorBackground, colorText, id);
-                                data.set(targetPositionInDb, item);
-
-                                if (item.isHidden() && !sCommonUtils.getBoolean("hidden_note", false, activity)) {
-                                    actionType = 3;
-                                } else {
-                                    actionType = 1;
-                                }
+                            mData = updatedList;
+                            mNotesAdapter.updateData(mData);
+                            mRecyclerView.smoothScrollToPosition(0);
+                        }
+                    } else if ("updated".equals(action)) {
+                        if (targetUiPosition != RecyclerView.NO_POSITION) {
+                            if (item.isHidden() && !showHidden) {
+                                updatedList.remove(targetUiPosition);
                             } else {
-                                actionType = 2;
-                                item = new sNotzEntry(note, System.currentTimeMillis(), hidden, colorBackground, colorText, id);
-                                data.add(item);
+                                updatedList.set(targetUiPosition, item);
                             }
-
-                            updateDataBase(data, activity);
+                            mData = updatedList;
+                            mNotesAdapter.updateData(mData);
                         }
-
-                        @Override
-                        public void onPostExecute() {
-                            if (!isAdded()) return;
-
-                            if (!invalidPosition) {
-                                int targetUiPosition = RecyclerView.NO_POSITION;
-                                for (int i = 0; i < mData.size(); i++) {
-                                    if (mData.get(i).getNoteID() == id) {
-                                        targetUiPosition = i;
-                                        break;
-                                    }
-                                }
-
-                                List<sNotzEntry> updatedList = new CopyOnWriteArrayList<>(mData);
-
-                                switch (actionType) {
-                                    case 2:
-                                        if (!item.isHidden() || sCommonUtils.getBoolean("hidden_note", false, activity)) {
-                                            updatedList.add(0, item);
-                                            mData = updatedList;
-                                            mNotesAdapter.updateData(mData);
-                                            mRecyclerView.smoothScrollToPosition(0);
-                                        }
-                                        break;
-
-                                    case 1:
-                                        if (targetUiPosition != RecyclerView.NO_POSITION) {
-                                            updatedList.set(targetUiPosition, item);
-                                            mData = updatedList;
-                                            mNotesAdapter.updateData(mData);
-                                        }
-                                        break;
-
-                                    default:
-                                        if (targetUiPosition != RecyclerView.NO_POSITION) {
-                                            updatedList.remove(targetUiPosition);
-                                            mData = updatedList;
-                                            mNotesAdapter.updateData(mData);
-
-                                            if (mPositionExpanded) {
-                                                mNotesAdapter.reset();
-                                                mPositionExpanded = false;
-                                            }
-                                        }
-                                        break;
-                                }
-                            }
-
-                            mProgressBar.setVisibility(View.GONE);
-                        }
-                    }.execute();
+                    }
                 }
             }
     );
@@ -756,10 +688,20 @@ public class sNotzFragment extends Fragment {
                     } else if (recreate) {
                         requireActivity().recreate();
                     } else if (reload) {
-                        loadUI(mProgressBar, mSearchText).execute();
+                        loadUI(mSearchText).execute();
                     }
                 }
             }
     );
+
+    private Intent getIntent(sNotzEntry notesEntry) {
+        Intent editNote = new Intent(requireActivity(), NoteActivity.class);
+        editNote.putExtra(NoteActivity.NOTE_INTENT, notesEntry.getNote());
+        editNote.putExtra(NoteActivity.NOTE_ID_INTENT, notesEntry.getNoteID());
+        editNote.putExtra(NoteActivity.HIDDEN_INTENT, notesEntry.isHidden());
+        editNote.putExtra(NoteActivity.COLOR_BG_INTENT, notesEntry.getColorBackground());
+        editNote.putExtra(NoteActivity.COLOR_TXT_INTENT, notesEntry.getColorText());
+        return editNote;
+    }
 
 }

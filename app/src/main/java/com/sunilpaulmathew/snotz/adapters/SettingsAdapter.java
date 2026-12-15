@@ -73,42 +73,45 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
         } else {
             holder.mIcon.setVisibility(GONE);
         }
-        if (itemID == 4 || itemID == 5 || itemID == 6 || itemID == 9 || itemID == 10 || itemID == 15) {
+        if (itemID == 3 || itemID == 5 || itemID == 6 || itemID == 7 || itemID == 10 || itemID == 11 || itemID == 16) {
             holder.mChecked.setVisibility(VISIBLE);
         } else {
             holder.mChecked.setVisibility(GONE);
         }
-        if (itemID == 3 || itemID == 7 || itemID == 8 || itemID == 11) {
+        if (itemID == 4 || itemID == 8 || itemID == 9 || itemID == 12) {
             holder.mCircle.setVisibility(VISIBLE);
         } else {
             holder.mCircle.setVisibility(GONE);
         }
         if (itemID == 3) {
+            holder.mChecked.setImageDrawable(sCommonUtils.getDrawable(AppSettings.isAmoledBlackEnabled(holder.mChecked.getContext()) ?
+                    R.drawable.ic_check_box_checked : R.drawable.ic_check_box_unchecked, holder.mChecked.getContext()));
+        } else if (itemID == 4) {
             holder.mCircle.setCardBackgroundColor(sCommonUtils.getInt("app_accent_color", sNotzColor.getAppAccentColor(holder.mCircle.getContext()), holder.mCircle.getContext()));
             holder.mCircle.setStrokeColor(sCommonUtils.getInt("app_accent_color", sNotzColor.getAppAccentColor(holder.mCircle.getContext()), holder.mCircle.getContext()));
-        } else if (itemID == 4 || itemID == 5) {
+        } else if (itemID == 5 || itemID == 6) {
             holder.mChecked.setImageDrawable(sCommonUtils.getDrawable(Security.isScreenLocked(holder.mChecked.getContext()) ?
                     R.drawable.ic_check_box_checked : R.drawable.ic_check_box_unchecked, holder.mChecked.getContext()));
-        } else if (itemID == 6) {
+        } else if (itemID == 7) {
             holder.mChecked.setImageDrawable(sCommonUtils.getDrawable(Security.isHiddenNotesUnlocked(holder.mChecked.getContext()) ?
                     R.drawable.ic_check_box_checked : R.drawable.ic_check_box_unchecked, holder.mChecked.getContext()));
-        } else if (itemID == 7) {
+        } else if (itemID == 8) {
             holder.mCircle.setCardBackgroundColor(sNotzColor.isRandomColorScheme(holder.mCircle.getContext()) ? sNotzColor.getMaterial3Colors(0, sCommonUtils.getColor(R.color.color_teal, holder.mCircle.getContext()), holder.mCircle.getContext()) : sNotzColor.getAccentColor(holder.mCircle.getContext()));
             holder.mCircle.setStrokeColor(sNotzColor.isRandomColorScheme(holder.mCircle.getContext()) ? sNotzColor.getMaterial3Colors(0, sCommonUtils.getColor(R.color.color_teal, holder.mCircle.getContext()), holder.mCircle.getContext()) : sNotzColor.getAccentColor(holder.mCircle.getContext()));
-        } else if (itemID == 8) {
+        } else if (itemID == 9) {
             holder.mCircle.setCardBackgroundColor(sNotzColor.isRandomColorScheme(holder.mCircle.getContext()) ? sNotzColor.getMaterial3Colors(1, sCommonUtils.getColor(R.color.color_white, holder.mCircle.getContext()), holder.mCircle.getContext()) : sNotzColor.getTextColor(holder.mCircle.getContext()));
             holder.mCircle.setStrokeColor(sNotzColor.isRandomColorScheme(holder.mCircle.getContext()) ? sNotzColor.getMaterial3Colors(1, sCommonUtils.getColor(R.color.color_white, holder.mCircle.getContext()), holder.mCircle.getContext()) : sNotzColor.getTextColor(holder.mCircle.getContext()));
-        } else if (itemID == 9) {
+        } else if (itemID == 10) {
             holder.mChecked.setImageDrawable(sCommonUtils.getDrawable(sNotzColor.isRandomColorScheme(holder.mChecked.getContext()) ?
                     R.drawable.ic_check_box_checked : R.drawable.ic_check_box_unchecked, holder.mChecked.getContext()));
-        } else if (itemID == 10) {
+        } else if (itemID == 11) {
             holder.mChecked.setImageDrawable(sCommonUtils.getDrawable(sCommonUtils.getBoolean("auto_save", false,
                     holder.mChecked.getContext()) ? R.drawable.ic_check_box_checked : R.drawable.ic_check_box_unchecked,
                     holder.mChecked.getContext()));
-        } else if (itemID == 11) {
+        } else if (itemID == 12) {
             holder.mCircle.setCardBackgroundColor(sCommonUtils.getInt("checklist_color", sNotzColor.getMaterial3Colors(0, sCommonUtils.getColor(R.color.color_teal, holder.mCircle.getContext()), holder.mCircle.getContext()), holder.mCircle.getContext()));
             holder.mCircle.setStrokeColor(sCommonUtils.getInt("checklist_color", sNotzColor.getMaterial3Colors(0, sCommonUtils.getColor(R.color.color_teal, holder.mCircle.getContext()), holder.mCircle.getContext()), holder.mCircle.getContext()));
-        } else if (itemID == 15) {
+        } else if (itemID == 16) {
             holder.mChecked.setImageDrawable(sCommonUtils.getDrawable(sCommonUtils.getBoolean("auto_backup", true,
                             holder.mChecked.getContext()) ? R.drawable.ic_check_box_checked : R.drawable.ic_check_box_unchecked,
                     holder.mChecked.getContext()));

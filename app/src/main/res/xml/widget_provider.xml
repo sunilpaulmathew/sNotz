@@ -8,6 +8,8 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen"
-    android:minHeight="55dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minHeight="40dp"
     android:minWidth="110dp" >
 </appwidget-provider>

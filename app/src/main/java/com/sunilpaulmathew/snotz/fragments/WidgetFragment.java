@@ -35,6 +35,7 @@ import com.sunilpaulmathew.snotz.utils.serializableItems.sNotzEntry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
@@ -157,7 +158,7 @@ public class WidgetFragment extends Fragment {
                         @Override
                         public void onPreExecute() {
                             Intent intent = result.getData();
-                            id = intent.getIntExtra("id", Integer.MIN_VALUE);
+                            id = Objects.requireNonNull(intent).getIntExtra("id", Integer.MIN_VALUE);
                             colorBackground = intent.getIntExtra("colorBackground", Integer.MIN_VALUE);
                             colorText = intent.getIntExtra("colorText", Integer.MIN_VALUE);
                             note = intent.getStringExtra("note");

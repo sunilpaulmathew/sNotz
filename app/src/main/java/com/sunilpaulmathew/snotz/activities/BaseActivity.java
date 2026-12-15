@@ -10,6 +10,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.sunilpaulmathew.snotz.utils.AppSettings;
+
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on July 13, 2026
  */
@@ -17,6 +19,9 @@ public class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Initialize App Theme
+        AppSettings.initializeAppTheme(this);
+
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
     }

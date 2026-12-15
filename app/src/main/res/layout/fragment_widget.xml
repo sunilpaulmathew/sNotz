@@ -35,7 +35,7 @@
                             app:icon="@drawable/ic_sort" />
                 </FrameLayout>
 
-                <include layout="@layout/progress_bar" />
+                <include layout="@layout/layout_progress" />
 
                 <include layout="@layout/layout_recyclerview" />
         </androidx.appcompat.widget.LinearLayoutCompat>

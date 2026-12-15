@@ -1,0 +1,18 @@
+<appwidget-provider
+    android:description="@string/app_name"
+    android:previewImage="@drawable/ic_widget_preview"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.sunilpaulmathew.snotz.activities.WidgetActivity"
+    android:initialKeyguardLayout="@layout/widget_layout_notes"
+    android:initialLayout="@layout/widget_layout_notes"
+    android:resizeMode="horizontal|vertical"
+    android:widgetFeatures="reconfigurable"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:targetCellHeight="1"
+    android:targetCellWidth="2"
+    android:minHeight="40dp"
+    android:minWidth="110dp" >
+</appwidget-provider>

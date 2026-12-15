@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Build;
 import android.widget.RemoteViews;
 
 import com.sunilpaulmathew.snotz.R;
@@ -55,11 +54,12 @@ public class WidgetProvider extends AppWidgetProvider {
                     mViews.setTextViewText(R.id.note, sNotzWidgets.getWidgetText(items.getNote()));
                     mViews.setTextColor(R.id.note, sCommonUtils.getInt("checklist_color", sNotzColor.getMaterial3Colors(
                             0, sCommonUtils.getColor(R.color.color_teal, context), context), context));
-                    mViews.setInt(R.id.layout, "setBackgroundColor", android.R.color.transparent);
+                    mViews.setInt(R.id.widget_bg, "setImageAlpha", 0);
                 } else {
                     mViews.setTextViewText(R.id.note, items.getNote());
                     mViews.setTextColor(R.id.note, items.getColorText());
-                    mViews.setInt(R.id.layout, "setBackgroundColor", items.getColorBackground());
+                    mViews.setInt(R.id.widget_bg, "setImageAlpha", 191);
+                    mViews.setInt(R.id.widget_bg, "setColorFilter", items.getColorBackground());
                 }
 
                 Intent mIntent = new Intent(context, StartActivity.class);
@@ -69,8 +69,7 @@ public class WidgetProvider extends AppWidgetProvider {
                  * (once in every 30 min as per https://github.com/sunilpaulmathew/sNotz/blob/1eb52b17b275fc87ea58e371bc4c2f26409a82e7/app/src/main/res/xml/widget_provider.xml#L9)
                  * Probably, use PendingIntent.FLAG_UPDATE_CURRENT?
                  */
-                PendingIntent mPendingIntent = PendingIntent.getActivity(context, appWidgetId, mIntent, Build.VERSION.SDK_INT >=
-                        android.os.Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+                PendingIntent mPendingIntent = PendingIntent.getActivity(context, appWidgetId, mIntent, PendingIntent.FLAG_IMMUTABLE);
                 mViews.setOnClickPendingIntent(R.id.layout, mPendingIntent);
                 appWidgetManager.updateAppWidget(appWidgetId, mViews);
             }

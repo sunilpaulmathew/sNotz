@@ -1,8 +1,8 @@
 [versions]
 agp = "9.5.3"
-biometric = "1.1.0"
+biometric = "1.4.0"
 common = "d532608ca4b15c4935ca33b66d7770f632febed4"
-gson = "2.14.0"
+gson = "2.15.0"
 material = "1.14.0"
 multidex = "2.0.1"
 zxing = "1.9.8"
